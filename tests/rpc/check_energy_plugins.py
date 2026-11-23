@@ -106,6 +106,20 @@ def default_plugin_root():
     return base / "OpenChemistry" / "Avogadro" / "plugins"
 
 
+def parse_elements(text):
+    """The atomic numbers in a support.elements string such as "1, 6-9"
+    (empty set when absent, meaning no restriction is known)."""
+    numbers = set()
+    for part in str(text).replace(" ", "").split(","):
+        if "-" in part:
+            low, _, high = part.partition("-")
+            if low.isdigit() and high.isdigit():
+                numbers.update(range(int(low), int(high) + 1))
+        elif part.isdigit():
+            numbers.add(int(part))
+    return numbers
+
+
 def read_expectations(plugin_dirs):
     """{identifier: {"unit-cell": bool, "ions": bool, "plugin": name}} from
     each plugin's [[tool.avogadro.energy-models]] support.* keys."""
@@ -124,6 +138,7 @@ def read_expectations(plugin_dirs):
         for model in models:
             support = model.get("support", {})
             found[model["identifier"]] = {
+                "elements": parse_elements(support.get("elements", "")),
                 "unit-cell": bool(support.get("unit-cell", False)),
                 "ions": bool(support.get("ions", False)),
                 "plugin": data.get("project", {}).get("name", Path(directory).name),
@@ -181,6 +196,7 @@ def wait_until_offered(session, model):
 
 
 def check_model(session, model, expect, crystal_cjson):
+    crystal_elements = set(json.loads(crystal_cjson)["atoms"]["elements"]["number"])
     """Run every check on one model in a freshly started app. Returns
     {check name: Outcome}."""
     results = {}
@@ -253,7 +269,10 @@ def check_model(session, model, expect, crystal_cjson):
     load(session, crystal_cjson)
     on_crystal = model in offered_ids(session)
     must = expect.get("unit-cell") if expect else None
-    if not on_crystal:
+    elements = expect.get("elements") if expect else None
+    if elements and crystal_elements - elements:
+        results["crystal"] = Outcome(NA, "crystal has elements the model does not support")
+    elif not on_crystal:
         if must:
             results["crystal"] = Outcome(
                 FAIL, "support.unit-cell is true but the model is not offered"
