@@ -174,3 +174,35 @@ fine; only a death, hang or blocked request fails.
   available" for formats that Open Babel provides (CIF, ...): they are
   registered in the background after RPC already answers. The corpus works
   around it as described above; a script has to retry.
+
+## Energy plugin checks
+
+`check_energy_plugins.py` checks the energy models that plugins add (ML
+potentials and the like) inside the real application, one freshly launched
+app per model, so the first energy call is a cold start. For each model it
+checks that the model is offered, that the first and second `energy` calls
+are finite (the first is timed; over 30 s warns, over the 60 s startup budget
+fails), that a short `optimize` of a distorted water lowers the energy, that
+a model offered for a built-in silicon crystal gives a finite energy there,
+and that for a hydroxide anion the models offered give finite energies while
+the ones not offered refuse an explicit request.
+
+```
+python tests/rpc/check_energy_plugins.py --app /path/to/Avogadro2.app \
+    [--model ID ...] [--plugin NAME ...] [--plugin-dir DIR ...] \
+    [--crystal FILE.cjson] [--json out.json]
+```
+
+With no `--model` or `--plugin` it checks every model the app lists except
+the built-in force fields (`BUILTIN_MODELS`). `--plugin-dir` (a plugin package)
+or `--plugin` (a name in the user plugin directory) reads each
+`[[tool.avogadro.energy-models]]` `support.unit-cell` and `support.ions` keys
+and fails a model that is offered, or missing, against them; without it,
+"periodic" and "charge-aware" are whatever the app offers. The exit status is
+0 only if every check passes.
+
+Unlike the rest of the suite, it runs the app with the user's real settings
+(never `--disable-settings`, which discards them),
+because the plugins must already be registered (install them once from a
+normal Avogadro session). Its pytest wrapper, `test_energy_plugins.py`, is
+skipped unless `AVOGADRO_ENERGY_MODELS` is set.
