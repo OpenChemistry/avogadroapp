@@ -12,6 +12,7 @@
 #include <QtCore/QCoreApplication>
 #include <QtCore/QDebug>
 #include <QtCore/QDir>
+#include <QtCore/QtEnvironmentVariables>
 #include <QtCore/QFileInfo>
 #include <QtCore/QLatin1StringView>
 #include <QtCore/QLibraryInfo>
@@ -302,217 +303,220 @@ int main(int argc, char* argv[])
     // The different components use translation files stored in different
     // places, so collect lists of possible locations separately for each
     // component
-    QStringList qtTranslationPaths{
-      // With system copies of the Qt libraries for installs from distro repos
-      QLibraryInfo::location(QLibraryInfo::TranslationsPath),
-      // With the Avogadro installation for bundles (Win, Mac, Flatpak etc.)
-      QCoreApplication::applicationDirPath() + "/../share/avogadro2/i18n/"_L1,
-    };
+    QStringList qtTranslationPaths =
+      qEnvironmentVariable("AVOGADRO_TRANSLATIONS")
+        .split(QDir::listSeparator(), Qt::SkipEmptyParts);
+    // With system copies of the Qt libraries for installs from distro repos
+    qtTranslationPaths << QLibraryInfo::path(QLibraryInfo::TranslationsPath);
+    // With the Avogadro installation for bundles (Win, Mac, Flatpak etc.)
+    qtTranslationPaths << QCoreApplication::applicationDirPath() +
+                            "/../share/avogadro2/i18n/"_L1;
+  };
 
-    // Get all the paths that *might* have translation files
-    // We don't confirm that they actually exist or have translation files, we
-    // will just try to load translations from each of them in turn until we
-    // find an appropriate file
-    auto [appTranslationPaths, libsTranslationPaths] =
-      Avogadro::translationPaths();
+  // Get all the paths that *might* have translation files
+  // We don't confirm that they actually exist or have translation files, we
+  // will just try to load translations from each of them in turn until we
+  // find an appropriate file
+  auto [appTranslationPaths, libsTranslationPaths] =
+    Avogadro::translationPaths();
 
-    // We will need translators for each component -- make sure to use pointers
-    auto* qtTranslator = new QTranslator(&app);
-    auto* libsTranslator = new QTranslator(&app);
-    auto* appTranslator = new QTranslator(&app);
+  // We will need translators for each component -- make sure to use pointers
+  auto* qtTranslator = new QTranslator(&app);
+  auto* libsTranslator = new QTranslator(&app);
+  auto* appTranslator = new QTranslator(&app);
 
-    // First, find an appropriate avogadroapp translation file
-    qDebug() << "Loading AvogadroApp translations..."_L1;
-    QString appLoaded = Avogadro::loadBestMatchTranslation(
-      appTranslator, preferredLocaleCode, preferredLocale, "avogadroapp"_L1,
-      "-"_L1, appTranslationPaths);
+  // First, find an appropriate avogadroapp translation file
+  qDebug() << "Loading AvogadroApp translations..."_L1;
+  QString appLoaded = Avogadro::loadBestMatchTranslation(
+    appTranslator, useSystem ? u""_s : preferredLocaleCode, preferredLocale,
+    "avogadroapp"_L1, "-"_L1, appTranslationPaths);
 
-    if (appLoaded.isEmpty()) {
-      // Interface will not be translated, nothing else to do with the locale
-      qDebug() << "No translation file found, interface language will be "
-                  "untranslated English";
-    } else {
-      // avogadroapp can be translated, so now we need to load files for the
-      // other translators to match.
-      // The locale code and locale of the translation that we actually ended up
-      // using for avogadroapp
-      const QString& translationLocaleCode = appLoaded;
-      const QLocale translationLocale(translationLocaleCode);
-      qDebug() << "Corresponding locale: " << translationLocale.bcp47Name();
-      // We resolve starting from the locale code/locale of the
-      // translation we actually found, *not* from preferredLocale, because:
-      //
-      // If preferredLocale is the system locale and the user has a multilingual
-      // setup, then the list of fallback options for the resolution (which
-      // comes from the uiLanguages() list for a QLocale) may be mutually
-      // incompatible. Resolution starting from preferredLocale for each
-      // component individually could resolve to different languages from the
-      // uiLanguages() list, depending on the translation files available,
-      // potentially resulting in inconsistency.
-      //
-      // For example, if preferredLocale.uiLanguages() has Indonesian followed
-      // by Arabic, Avogadro will use Indonesian as it has a translation file
-      // for it, but Qt does not and will fall back to Arabic, mixing the
-      // languages (and in this example even the text direction would in theory
-      // differ!).
-
-      // Find translations for Qt itself
-      // To translate Qt all we really need is a qtbase_*.qm catalogue, which
-      // has translations for all the important modules (Qt Core, Gui, Widgets)
-      qDebug() << "Loading Qt translations..."_L1;
-      QString qtLoaded = Avogadro::loadBestMatchTranslation(
-        qtTranslator, translationLocaleCode, translationLocale, "qtbase"_L1,
-        "_"_L1, qtTranslationPaths);
-      // The qt_*.qm files are "meta-catalogues" that pull in the qtbase ones +
-      // some others (generally just Qt Multimedia), but might fail, so the base
-      // ones are preferable. This is here in case the meta-catalogue is the
-      // only one available, for whatever reason.
-      // See https://doc.qt.io/qt-6/localization.html#available-catalogs
-      if (!qtLoaded.isEmpty()) {
-        qtLoaded = Avogadro::loadBestMatchTranslation(
-          qtTranslator, translationLocaleCode, translationLocale, "qt"_L1,
-          "_"_L1, qtTranslationPaths);
-      }
-
-      // Now find translations for avogadrolibs
-      qDebug() << "Loading AvogadroLibs translations..."_L1;
-      QString libsLoaded = Avogadro::loadBestMatchTranslation(
-        libsTranslator, translationLocaleCode, translationLocale,
-        "avogadrolibs"_L1, "-"_L1, libsTranslationPaths);
-
-      // Done looking for translations
-
-      // Right-to-left languages (e.g., ar, fa, he) should mirror the UI
-      app.setLayoutDirection(translationLocale.textDirection());
-    }
-  }
-
-  // Check for valid OpenGL support.
-  auto offscreen = new QOffscreenSurface;
-  offscreen->create();
-  auto context = new QOpenGLContext;
-  context->create();
-  context->makeCurrent(offscreen);
-  bool contextIsValid = context->isValid();
-  delete context;
-  delete offscreen;
-
-  if (!contextIsValid) {
-    // This check runs before the full argument parsing below, so look for the
-    // flags that suppress dialogs here (--rpc-name implies --skip-dialogs).
-    const QStringList earlyArgs = QCoreApplication::arguments();
-    if (earlyArgs.contains(QStringLiteral("--skip-dialogs")) ||
-        earlyArgs.contains(QStringLiteral("--rpc-name"))) {
-      qCritical("--skip-dialogs: This system does not support OpenGL.");
-    } else {
-      QMessageBox::information(
-        nullptr, QCoreApplication::translate("main.cpp", "Avogadro"),
-        QCoreApplication::translate("main.cpp",
-                                    "This system does not support OpenGL."));
-    }
-    return 1;
-  }
-
-  // Set up the default format for our GL contexts.
-  QSurfaceFormat defaultFormat = QSurfaceFormat::defaultFormat();
-#if defined(Q_OS_MAC)
-  defaultFormat.setAlphaBufferSize(8);
-#endif
-  defaultFormat.setVersion(4, 0);
-  defaultFormat.setProfile(QSurfaceFormat::CoreProfile);
-  QSurfaceFormat::setDefaultFormat(defaultFormat);
-
-  QStringList fileNames;
-  bool disableSettings = false;
-  bool skipAutosave = false;
-  bool skipDialogs = false;
-  bool rpcNameGiven = false;
-  QString rpcName = QStringLiteral("avogadro");
-#ifdef QTTESTING
-  QString testFile;
-  bool testExit = true;
-#endif
-  QStringList args = QCoreApplication::arguments();
-  for (QStringList::const_iterator it = args.constBegin() + 1;
-       it != args.constEnd(); ++it) {
-    if (*it == "--rpc-name") {
-      if (it + 1 == args.constEnd() || isKnownOption(*(it + 1))) {
-        qWarning("Avogadro called with --rpc-name but no socket name.");
-        return EXIT_FAILURE;
-      }
-      rpcName = *(++it);
-      rpcNameGiven = true;
-    } else if (*it == "--test-file") {
-      if (it + 1 == args.constEnd() || isKnownOption(*(it + 1))) {
-        qWarning("Avogadro called with --test-file but no file name.");
-        return EXIT_FAILURE;
-      }
-#ifdef QTTESTING
-      testFile = *(++it);
-#else
-      qWarning("Avogadro called with --test-file but testing is disabled.");
-      return EXIT_FAILURE;
-#endif
-    } else if (*it == "--test-no-exit") {
-#ifdef QTTESTING
-      testExit = false;
-#else
-      qWarning("Avogadro called with --test-no-exit but testing is disabled.");
-      return EXIT_FAILURE;
-#endif
-    } else if (*it == "--disable-settings") {
-      disableSettings = true;
-    } else if (*it == "--skip-autosave") {
-      skipAutosave = true;
-    } else if (*it == "--skip-dialogs") {
-      skipDialogs = true;
-    } else if (*it == "--crash-test") {
-#ifdef AVOGADRO_USE_SENTRY
-      Avogadro::CrashReporter::triggerTestCrash();
-#else
-      qWarning("Avogadro called with --crash-test but crash reporting is "
-               "disabled.");
-      return EXIT_FAILURE;
-#endif
-    } else if (it->startsWith("-")) {
-      qWarning("Unknown command line option '%s'", qPrintable(*it));
-      return EXIT_FAILURE;
-    } else { // Assume it is a file name.
-      fileNames << *it;
-    }
-  }
-
-  // A scripted (RPC) launch has nobody to click on a startup dialog.
-  if (rpcNameGiven && !skipDialogs) {
-    skipDialogs = true;
-    qInfo("--rpc-name given: implying --skip-dialogs.");
-  }
-
-  // MainWindow records skipDialogs in QtGui::Utilities, which plugins read.
-  Avogadro::MainWindow window(fileNames, disableSettings, skipAutosave,
-                              skipDialogs);
-#ifdef QTTESTING
-  window.playTest(testFile, testExit);
-#endif
-  window.show();
-
-  // On a diagnostic build, ask about crash reporting the first time it runs.
-  // A no-op everywhere else.
-  if (skipDialogs) {
-#ifdef AVOGADRO_USE_SENTRY
-    if (!Avogadro::CrashReporter::consentRequested())
-      qInfo("--skip-dialogs: skipped crash reporting consent dialog; assuming "
-            "no consent (stored choice untouched).");
-#endif
+  if (appLoaded.isEmpty()) {
+    // Interface will not be translated, nothing else to do with the locale
+    qDebug() << "No translation file found, interface language will be "
+                "untranslated English";
   } else {
-    Avogadro::CrashReporter::promptForConsentIfNeeded(&window);
+    // avogadroapp can be translated, so now we need to load files for the
+    // other translators to match.
+    // The locale code and locale of the translation that we actually ended up
+    // using for avogadroapp
+    const QString& translationLocaleCode = appLoaded;
+    const QLocale translationLocale(translationLocaleCode);
+    qDebug() << "Corresponding locale: " << translationLocale.bcp47Name();
+    // We resolve starting from the locale code/locale of the
+    // translation we actually found, *not* from preferredLocale, because:
+    //
+    // If preferredLocale is the system locale and the user has a multilingual
+    // setup, then the list of fallback options for the resolution (which
+    // comes from the uiLanguages() list for a QLocale) may be mutually
+    // incompatible. Resolution starting from preferredLocale for each
+    // component individually could resolve to different languages from the
+    // uiLanguages() list, depending on the translation files available,
+    // potentially resulting in inconsistency.
+    //
+    // For example, if preferredLocale.uiLanguages() has Indonesian followed
+    // by Arabic, Avogadro will use Indonesian as it has a translation file
+    // for it, but Qt does not and will fall back to Arabic, mixing the
+    // languages (and in this example even the text direction would in theory
+    // differ!).
+
+    // Find translations for Qt itself
+    // To translate Qt all we really need is a qtbase_*.qm catalogue, which
+    // has translations for all the important modules (Qt Core, Gui, Widgets)
+    qDebug() << "Loading Qt translations..."_L1;
+    QString qtLoaded = Avogadro::loadBestMatchTranslation(
+      qtTranslator, translationLocaleCode, translationLocale, "qtbase"_L1,
+      "_"_L1, qtTranslationPaths);
+    // The qt_*.qm files are "meta-catalogues" that pull in the qtbase ones +
+    // some others (generally just Qt Multimedia), but might fail, so the base
+    // ones are preferable. This is here in case the meta-catalogue is the
+    // only one available, for whatever reason.
+    // See https://doc.qt.io/qt-6/localization.html#available-catalogs
+    if (qtLoaded.isEmpty()) {
+      qtLoaded = Avogadro::loadBestMatchTranslation(
+        qtTranslator, translationLocaleCode, translationLocale, "qt"_L1, "_"_L1,
+        qtTranslationPaths);
+    }
+
+    // Now find translations for avogadrolibs
+    qDebug() << "Loading AvogadroLibs translations..."_L1;
+    QString libsLoaded = Avogadro::loadBestMatchTranslation(
+      libsTranslator, translationLocaleCode, translationLocale,
+      "avogadrolibs"_L1, "-"_L1, libsTranslationPaths);
+
+    // Done looking for translations
+
+    // Right-to-left languages (e.g., ar, fa, he) should mirror the UI
+    app.setLayoutDirection(translationLocale.textDirection());
   }
+}
+
+// Check for valid OpenGL support.
+auto offscreen = new QOffscreenSurface;
+offscreen->create();
+auto context = new QOpenGLContext;
+context->create();
+context->makeCurrent(offscreen);
+bool contextIsValid = context->isValid();
+delete context;
+delete offscreen;
+
+if (!contextIsValid) {
+  // This check runs before the full argument parsing below, so look for the
+  // flags that suppress dialogs here (--rpc-name implies --skip-dialogs).
+  const QStringList earlyArgs = QCoreApplication::arguments();
+  if (earlyArgs.contains(QStringLiteral("--skip-dialogs")) ||
+      earlyArgs.contains(QStringLiteral("--rpc-name"))) {
+    qCritical("--skip-dialogs: This system does not support OpenGL.");
+  } else {
+    QMessageBox::information(
+      nullptr, QCoreApplication::translate("main.cpp", "Avogadro"),
+      QCoreApplication::translate("main.cpp",
+                                  "This system does not support OpenGL."));
+  }
+  return 1;
+}
+
+// Set up the default format for our GL contexts.
+QSurfaceFormat defaultFormat = QSurfaceFormat::defaultFormat();
+#if defined(Q_OS_MAC)
+defaultFormat.setAlphaBufferSize(8);
+#endif
+defaultFormat.setVersion(4, 0);
+defaultFormat.setProfile(QSurfaceFormat::CoreProfile);
+QSurfaceFormat::setDefaultFormat(defaultFormat);
+
+QStringList fileNames;
+bool disableSettings = false;
+bool skipAutosave = false;
+bool skipDialogs = false;
+bool rpcNameGiven = false;
+QString rpcName = QStringLiteral("avogadro");
+#ifdef QTTESTING
+QString testFile;
+bool testExit = true;
+#endif
+QStringList args = QCoreApplication::arguments();
+for (QStringList::const_iterator it = args.constBegin() + 1;
+     it != args.constEnd(); ++it) {
+  if (*it == "--rpc-name") {
+    if (it + 1 == args.constEnd() || isKnownOption(*(it + 1))) {
+      qWarning("Avogadro called with --rpc-name but no socket name.");
+      return EXIT_FAILURE;
+    }
+    rpcName = *(++it);
+    rpcNameGiven = true;
+  } else if (*it == "--test-file") {
+    if (it + 1 == args.constEnd() || isKnownOption(*(it + 1))) {
+      qWarning("Avogadro called with --test-file but no file name.");
+      return EXIT_FAILURE;
+    }
+#ifdef QTTESTING
+    testFile = *(++it);
+#else
+    qWarning("Avogadro called with --test-file but testing is disabled.");
+    return EXIT_FAILURE;
+#endif
+  } else if (*it == "--test-no-exit") {
+#ifdef QTTESTING
+    testExit = false;
+#else
+    qWarning("Avogadro called with --test-no-exit but testing is disabled.");
+    return EXIT_FAILURE;
+#endif
+  } else if (*it == "--disable-settings") {
+    disableSettings = true;
+  } else if (*it == "--skip-autosave") {
+    skipAutosave = true;
+  } else if (*it == "--skip-dialogs") {
+    skipDialogs = true;
+  } else if (*it == "--crash-test") {
+#ifdef AVOGADRO_USE_SENTRY
+    Avogadro::CrashReporter::triggerTestCrash();
+#else
+    qWarning("Avogadro called with --crash-test but crash reporting is "
+             "disabled.");
+    return EXIT_FAILURE;
+#endif
+  } else if (it->startsWith("-")) {
+    qWarning("Unknown command line option '%s'", qPrintable(*it));
+    return EXIT_FAILURE;
+  } else { // Assume it is a file name.
+    fileNames << *it;
+  }
+}
+
+// A scripted (RPC) launch has nobody to click on a startup dialog.
+if (rpcNameGiven && !skipDialogs) {
+  skipDialogs = true;
+  qInfo("--rpc-name given: implying --skip-dialogs.");
+}
+
+// MainWindow records skipDialogs in QtGui::Utilities, which plugins read.
+Avogadro::MainWindow window(fileNames, disableSettings, skipAutosave,
+                            skipDialogs);
+#ifdef QTTESTING
+window.playTest(testFile, testExit);
+#endif
+window.show();
+
+// On a diagnostic build, ask about crash reporting the first time it runs.
+// A no-op everywhere else.
+if (skipDialogs) {
+#ifdef AVOGADRO_USE_SENTRY
+  if (!Avogadro::CrashReporter::consentRequested())
+    qInfo("--skip-dialogs: skipped crash reporting consent dialog; assuming "
+          "no consent (stored choice untouched).");
+#endif
+} else {
+  Avogadro::CrashReporter::promptForConsentIfNeeded(&window);
+}
 
 #ifdef Avogadro_ENABLE_RPC
-  // create rpc listener
-  Avogadro::RpcListener listener(rpcName);
-  listener.start();
+// create rpc listener
+Avogadro::RpcListener listener(rpcName);
+listener.start();
 #endif
 
-  return app.exec();
+return app.exec();
 }

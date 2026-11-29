@@ -13,6 +13,7 @@
 #include <QtCore/QDir>
 #include <QtCore/QtEnvironmentVariables>
 #include <QtCore/QFileInfo>
+#include <QtCore/QHash>
 #include <QtCore/QLatin1StringView>
 #include <QtCore/QList>
 #include <QtCore/QProcess>
@@ -42,7 +43,8 @@ QString loadBestMatchTranslation(QTranslator* translator,
     for (const QString& translationPath : translationPaths) {
       if (!loaded &&
           // Don't allow stripping of parts, we want only an exact match here
-          translator->load(filename + prefix + localeCode, translationPath)) {
+          translator->load(filename + prefix + localeCode, translationPath,
+                           u""_s)) {
         if (app->installTranslator(translator)) {
           loaded = true;
           translationLocaleCode = localeCode;
@@ -97,7 +99,7 @@ std::pair<QStringList, QStringList> translationPaths()
   // Next look in the user's data directory
   QStringList stdPaths =
     QStandardPaths::standardLocations(QStandardPaths::AppLocalDataLocation);
-  foreach (const QString& dirStr, stdPaths) {
+  for (const QString& dirStr : stdPaths) {
     appPaths << (dirStr + "/i18n/avogadro-i18n/avogadroapp"_L1);
     libsPaths << (dirStr + "/i18n/avogadro-i18n/avogadrolibs"_L1);
   }
@@ -119,14 +121,14 @@ QStringList availableLocales()
   QStringList available;
 
   auto appPaths = translationPaths().first;
-  foreach (const QString& dirStr, appPaths) {
+  for (const QString& dirStr : appPaths) {
     QDir dir(dirStr);
     if (!dir.exists())
       continue;
     qDebug() << "Looking for app translation files in" << dir.absolutePath();
     dir.setFilter(QDir::Files);
     dir.setNameFilters(QStringList("avogadroapp-*.qm"_L1));
-    foreach (const QString& file, dir.entryList()) {
+    for (const QString& file : dir.entryList()) {
       // remove "avogadroapp-" and the ".qm"
       QString localeCode =
         file.left(file.indexOf(u'.')).remove("avogadroapp-"_L1);
@@ -137,6 +139,35 @@ QStringList availableLocales()
     }
   }
   return available;
+}
+
+QString languageLabel(QString localeCode)
+{
+  QLocale locale = QLocale(localeCode);
+  QString languageLabel;
+  // Some languages Qt just gets plain wrong (e.g. variations with @ are
+  // ignored) and we just need to override the whole thing
+  const QHash<QString, QString> locale_exceptions = {
+    { "ca@valencia"_L1, u"valencià"_s },
+  };
+  if (locale_exceptions.contains(localeCode)) {
+    languageLabel = locale_exceptions.value(localeCode);
+  } else {
+    // Some Qt locales include the location in the native name for some
+    // reason
+    const QHash<QString, QString> lang_exceptions = {
+      { "es"_L1, u"español"_s },
+      { "fr"_L1, u"français"_s },
+      { "en"_L1, u"English"_s }
+    };
+    languageLabel = lang_exceptions.value(localeCode.split('_').first(),
+                                          locale.nativeLanguageName());
+    // Add the territory to disambiguate if the locale code has it too
+    if (localeCode.contains(u'_'))
+      languageLabel += " ("_L1 + locale.nativeTerritoryName() + ")"_L1;
+  }
+  languageLabel += " ["_L1 + localeCode + "]"_L1;
+  return languageLabel;
 }
 
 std::optional<QFontDatabase::WritingSystem> scriptToWritingSystem(

@@ -97,7 +97,8 @@ void PreferencesDialog::applyAll()
 
 void PreferencesDialog::setupGeneral()
 {
-  m_ui->userInterfaceLanguageComboBox->addItem(
+  auto* languageBox = m_ui->userInterfaceLanguageComboBox;
+  languageBox->addItem(
     "English (Default)"_L1, // Don't translate as this is the "native name"
     "default"_L1);
   // Populate the language selection box with available translations
@@ -105,8 +106,7 @@ void PreferencesDialog::setupGeneral()
   if (!availableLocales.isEmpty()) {
     // This is gated by the availability of translations so that we don't
     // pretend to the user they can have the system language if they can't!
-    m_ui->userInterfaceLanguageComboBox->addItem(tr("System Language"),
-                                                 "system"_L1);
+    languageBox->addItem(tr("System Language"), "system"_L1);
     // Displaying in the native script causes a long delay if no appropriate
     // font can be found (at least when there are lots of fonts installed).
     // To save Qt loading and trying fonts to see if they work, we will check
@@ -116,30 +116,8 @@ void PreferencesDialog::setupGeneral()
       QLocale locale(localeCode);
       auto writingSystem = Avogadro::scriptToWritingSystem(locale.script());
       if (writingSystem && availableWritingSystems.contains(*writingSystem)) {
-        QString languageLabel;
-        // Some languages Qt just gets plain wrong (e.g. variations with @ are
-        // ignored) and we just need to override the whole thing
-        const QHash<QString, QString> locale_exceptions = {
-          { "ca@valencia"_L1, u"valencià"_s },
-        };
-        if (locale_exceptions.contains(localeCode)) {
-          languageLabel = locale_exceptions.value(localeCode);
-        } else {
-          // Some Qt locales include the location in the native name for some
-          // reason
-          const QHash<QString, QString> lang_exceptions = {
-            { "es"_L1, u"español"_s },
-            { "fr"_L1, u"français"_s },
-            { "en"_L1, u"English"_s }
-          };
-          languageLabel = lang_exceptions.value(localeCode.split('_').first(),
-                                                locale.nativeLanguageName());
-          // Add the territory to disambiguate if the locale code has it too
-          if (localeCode.contains(u'_'))
-            languageLabel += " ("_L1 + locale.nativeTerritoryName() + ")"_L1;
-        }
-        languageLabel += " ["_L1 + localeCode + "]"_L1;
-        m_ui->userInterfaceLanguageComboBox->addItem(languageLabel, localeCode);
+        QString languageLabel = Avogadro::languageLabel(localeCode);
+        languageBox->addItem(languageLabel, localeCode);
       } else {
         // No point even offering it to the user, since they can't render it
         qDebug() << "No font support for" << locale << "(should use"
@@ -153,16 +131,28 @@ void PreferencesDialog::setupGeneral()
 void PreferencesDialog::updateGeneral()
 {
   // Interface language
-  // Only bother if there are even translations available
-  if (m_ui->userInterfaceLanguageComboBox->count() > 1) {
-    // We made the locale string the associated data for each item
-    int index = m_ui->userInterfaceLanguageComboBox->findData(
-      // No explicit setting in the config indicates to use the system language
-      m_settings.value("locale"_L1, "system"_L1).toString());
-    // If the language specified in the config isn't available, system is used
-    index = (index != -1) ? index : 1;
-    m_ui->userInterfaceLanguageComboBox->setCurrentIndex(index);
+  auto* languageBox = m_ui->userInterfaceLanguageComboBox;
+  // No explicit setting in the config indicates to use the system language
+  QString configLocaleCode =
+    m_settings.value("locale"_L1, "system"_L1).toString();
+  // We made the locale string the associated data for each item
+  int index = languageBox->findData(configLocaleCode);
+  // If the language specified in the config isn't available, add it to the list
+  // and mark it is unavailable so that the user understands what's going on.
+  // This also ensures that the current configured value is retained if the user
+  // doesn't change the language.
+  if (index == -1) {
+    QString languageLabel;
+    if (configLocaleCode == "system") {
+      languageLabel = tr("System Language");
+    } else {
+      languageLabel = Avogadro::languageLabel(configLocaleCode);
+    };
+    languageBox->addItem(languageLabel + tr(" (NOT AVAILABLE)"),
+                         configLocaleCode);
+    index = languageBox->count() - 1;
   }
+  languageBox->setCurrentIndex(index);
 
   // Indexing convention
   unsigned indexing = m_settings.value("indexing"_L1, 1).toUInt();
@@ -243,9 +233,9 @@ void PreferencesDialog::updateAccessibility() {}
 void PreferencesDialog::applyAccessibility() {}
 
 // Bonding
-// [bonding/tolerance] = added to vdW radii -> max distance for bond
-// perception [bonding/minDistance] = square of min distance for bond
+// [bonding/tolerance] = added to covalent radii -> max distance for bond
 // perception
+// [bonding/minDistance] = min distance for bond perception
 
 void PreferencesDialog::updateBonding()
 {

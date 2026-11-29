@@ -8,14 +8,13 @@
 
 #include <QtGui/QFontDatabase>
 
-#include <QtCore/QDir>
-#include <QtCore/QList>
 #include <QtCore/QLocale>
 #include <QtCore/QStringList>
-#include <QtCore/QTranslator>
 
 #include <optional>
 #include <utility>
+
+class QTranslator;
 
 namespace Avogadro {
 
@@ -29,7 +28,6 @@ namespace Avogadro {
  * matches the exact `localeCode` (with the name `filename + "-" + localeCode`).
  * If this is unsuccessful, or if `localeCode` is an empty string, `locale` is
  * used as the basis for resolving to a best-match translation.
- *
  */
 QString loadBestMatchTranslation(QTranslator* translator,
                                  const QString& localeCode,
@@ -52,6 +50,12 @@ std::pair<QStringList, QStringList> translationPaths();
  * slightly.
  */
 QStringList availableLocales();
+
+/**
+ * @brief Creates a user-facing label for the language specified by the given
+ * locale code, according to Avogadro's style.
+ */
+QString languageLabel(QString localeCode);
 
 /**
  * @brief Converts a QLocale::Script to the corresponding

@@ -7,9 +7,10 @@
 #define AVOGADRO_PREFERENCESDIALOG_H
 
 #include <QtWidgets/QDialog>
-#include <QtWidgets/QWidget>
 
 #include <QtCore/QSettings>
+
+class QWidget;
 
 namespace Ui {
 class PreferencesDialog;
