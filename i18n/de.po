@@ -23,7 +23,7 @@ msgstr ""
 "Project-Id-Version: _avogadro-de\n"
 "Report-Msgid-Bugs-To: avogadro-devel@lists.sourceforge.net\n"
 "POT-Creation-Date: 2026-11-15 07:54+0000\n"
-"PO-Revision-Date: 2026-11-25 08:05+0000\n"
+"PO-Revision-Date: 2026-12-02 22:51+0000\n"
 "Last-Translator: Norwid Behrnd <nbehrnd@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/avogadro/"
 "avogadroapp/de/>\n"
@@ -32,7 +32,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 "X-Launchpad-Export-Date: 2018-04-13 16:02+0000\n"
 
 #: aboutdialog.cpp:26
@@ -903,7 +903,7 @@ msgstr ""
 
 #: targetregistry.cpp:573
 msgid "The tool bar button is not showing."
-msgstr ""
+msgstr "Die Schaltfläche der Werkzeugleiste wird nicht angezeigt."
 
 #: targetregistry.cpp:621
 msgid "The Draw tool's settings are not showing. Choose the Draw tool first."
