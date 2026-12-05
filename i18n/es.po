@@ -16,13 +16,14 @@
 # Francisco Serrador <fserrador@gmail.com>, 2026.
 # Weblate Translation Memory <noreply-mt-weblate-translation-memory@weblate.org>, 2026.
 # Adolfo Jayme Barrientos <fito@libreoffice.org>, 2026.
+# fserrador <fserrador@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: avogadro\n"
 "Report-Msgid-Bugs-To: avogadro-devel@lists.sourceforge.net\n"
 "POT-Creation-Date: 2026-11-15 07:54+0000\n"
-"PO-Revision-Date: 2026-11-06 12:51+0000\n"
-"Last-Translator: Adolfo Jayme Barrientos <fito@libreoffice.org>\n"
+"PO-Revision-Date: 2026-12-06 10:53+0000\n"
+"Last-Translator: fserrador <fserrador@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/avogadro/"
 "avogadroapp/es/>\n"
 "Language: es\n"
@@ -30,7 +31,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.2.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 "X-Launchpad-Export-Date: 2020-09-11 19:12+0000\n"
 
 #: aboutdialog.cpp:26
@@ -114,6 +115,8 @@ msgid ""
 "Nothing is sent unless you agree. You can change this at any time under Help "
 "→ Crash Reporting."
 msgstr ""
+"Nada es enviado sin su acuerdo. Puede cambiar esto en cualquier momento en "
+"Ayuda → Parte de cuelgue."
 
 #: crashreportdialog.cpp:61
 msgid "Send Crash Reports"
@@ -125,20 +128,20 @@ msgstr "No enviar"
 
 #: crashreportdialog.cpp:65
 msgid "Send crash reports to the Avogadro developers"
-msgstr ""
+msgstr "Envíe partes de cuelgues a los desarrolladores de Avogadro"
 
 #: mainwindow.cpp:298
 msgid "Missing 'index' parameter."
-msgstr ""
+msgstr "Parámetro 'index' ausente."
 
 #: mainwindow.cpp:300
 msgid "'index' must be a whole number."
-msgstr ""
+msgstr "'index' debe ser un número completo."
 
 #: mainwindow.cpp:302
 #, qt-format
 msgid "'index' %1 is out of range (%2 molecules are open)."
-msgstr ""
+msgstr "'index' %1 es externo al intervalo (%2 moléculas están abiertas)."
 
 #: mainwindow.cpp:628
 msgid "Ready…"
@@ -388,7 +391,7 @@ msgstr "«layer» debe ser un número entero."
 #: mainwindow.cpp:2394
 #, qt-format
 msgid "'layer' %1 is out of range."
-msgstr ""
+msgstr "'layer' %1 está fuera del intervalo."
 
 #: mainwindow.cpp:2681
 #, qt-format
@@ -398,7 +401,7 @@ msgstr "Configuración de %1"
 
 #: mainwindow.cpp:2812 rpclistener.cpp:677
 msgid "There is no active 3D view to render."
-msgstr ""
+msgstr "No hay vista 3D activa para representar."
 
 #: mainwindow.cpp:2835
 msgid "PNG"
@@ -434,7 +437,7 @@ msgstr "Avogadro"
 #: mainwindow.cpp:2912
 #, qt-format
 msgid "Cannot render the image: %1"
-msgstr ""
+msgstr "No se puede representar la imagen: %1"
 
 #: mainwindow.cpp:2937
 #, qt-format
@@ -671,7 +674,7 @@ msgstr "&Informar de un Error"
 
 #: mainwindow.cpp:3773
 msgid "&Crash Reporting…"
-msgstr ""
+msgstr "Parte de &cuelgue…"
 
 #: mainwindow.cpp:3779
 msgid "&Suggest a Feature"
@@ -771,33 +774,35 @@ msgstr "No se puede quitar la última capa."
 
 #: mainwindow.cpp:4609
 msgid "'visible' must be true or false."
-msgstr ""
+msgstr "'visible' debe ser cierto o falso."
 
 #: mainwindow.cpp:4637
 msgid "'locked' must be true or false."
-msgstr ""
+msgstr "'locked' debe ser cierto o falso."
 
 #: mainwindow.cpp:4687
 msgid ""
 "The molecule has unsaved changes; pass discard: true to close it anyway."
 msgstr ""
+"La molécula tiene cambios no guardados; aprobar descarta: cierto para "
+"cerrarlo a pesar de todo."
 
 #: mainwindow.cpp:4704
 msgid "There is nothing to undo."
-msgstr ""
+msgstr "No hay nada que deshacer."
 
 #: mainwindow.cpp:4705
 msgid "There is nothing to redo."
-msgstr ""
+msgstr "No hay nada que rehacer."
 
 #: mainwindow.cpp:4720
 msgid "There is no active view."
-msgstr ""
+msgstr "No hay vista activa."
 
 #: mainwindow.cpp:4734
 #, qt-format
 msgid "Unknown tool '%1'."
-msgstr ""
+msgstr "Herramienta '%1' desconocida."
 
 #: mainwindow.cpp:4760
 msgid "No molecule"
@@ -830,7 +835,7 @@ msgstr "Avogadro se está cerrando."
 #: rpclistener.cpp:693
 #, qt-format
 msgid "%1 must be a whole number from %2 to %3."
-msgstr ""
+msgstr "%1 debe ser un número completo desde %2 hasta %3."
 
 #: rpclistener.cpp:722
 #, qt-format
@@ -838,14 +843,16 @@ msgid ""
 "The %1 derived from the view's aspect ratio, %2, is outside the range 1 to "
 "%3."
 msgstr ""
+"El %1 derivó desde la proporción del aspecto de vista, %2, es externo al "
+"intervalo 1 hasta %3."
 
 #: rpclistener.cpp:724
 msgid "height"
-msgstr ""
+msgstr "altura"
 
 #: rpclistener.cpp:724
 msgid "width"
-msgstr ""
+msgstr "anchura"
 
 #: rpclistener.cpp:756
 msgid "Could not render the current view."
@@ -858,7 +865,7 @@ msgstr "No se pudo codificar la representación como PNG."
 #: rpclistener.cpp:826
 #, qt-format
 msgid "%1 needs a \"target\" string."
-msgstr ""
+msgstr "%1 necesita una cadena “objetivo”."
 
 #: rpclistener.cpp:836
 msgid "highlightTarget's callout must be a string."
@@ -888,11 +895,11 @@ msgstr "Se agotó el tiempo de espera de la orden."
 
 #: targetregistry.cpp:517
 msgid "3D view"
-msgstr ""
+msgstr "Vista 3D"
 
 #: targetregistry.cpp:523
 msgid "The 3D view is not showing."
-msgstr ""
+msgstr "La vista 3D no está mostrando."
 
 #: targetregistry.cpp:534
 msgid "\"tool\" reports the active tool; it has nothing to outline."
@@ -900,7 +907,7 @@ msgstr ""
 
 #: targetregistry.cpp:573
 msgid "The tool bar button is not showing."
-msgstr ""
+msgstr "El botón de la barra de herramienta no es mostrado."
 
 #: targetregistry.cpp:621
 msgid "The Draw tool's settings are not showing. Choose the Draw tool first."
@@ -923,7 +930,7 @@ msgstr ""
 
 #: targetregistry.cpp:908
 msgid "There is no window to draw on."
-msgstr ""
+msgstr "No hay ninguna ventana en la que dibujar encima."
 
 #: viewfactory.cpp:19 viewfactory.cpp:25
 msgid "3D View"
