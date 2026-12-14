@@ -5,13 +5,14 @@
 # Milo Ivir <mail@milotype.de>, 2021, 2022, 2023, 2024, 2025, 2026.
 # Norwid Behrnd <nbehrnd@yahoo.com>, 2024.
 # Weblate Translation Memory <noreply-mt-weblate-translation-memory@weblate.org>, 2025, 2026.
+# Milo Ivir <milotype@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: avogadro\n"
 "Report-Msgid-Bugs-To: avogadro-devel@lists.sourceforge.net\n"
 "POT-Creation-Date: 2026-12-13 14:29+0000\n"
-"PO-Revision-Date: 2026-03-15 19:09+0000\n"
-"Last-Translator: Milo Ivir <mail@milotype.de>\n"
+"PO-Revision-Date: 2026-12-15 15:51+0000\n"
+"Last-Translator: Milo Ivir <milotype@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Croatian <https://hosted.weblate.org/projects/avogadro/"
 "avogadroapp/hr/>\n"
 "Language: hr\n"
@@ -20,7 +21,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 5.17-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "X-Launchpad-Export-Date: 2018-04-13 16:02+0000\n"
 
 #: aboutdialog.cpp:26
@@ -54,7 +55,7 @@ msgstr "SSL verzija:"
 #: aboutdialog.cpp:47
 #, qt-format
 msgid "%1 (Diagnostic)"
-msgstr ""
+msgstr "%1 (Dijagnostika)"
 
 #: backgroundfileformat.cpp:34 backgroundfileformat.cpp:117
 msgid "No molecule set in BackgroundFileFormat!"
@@ -70,7 +71,7 @@ msgstr "U BackgroundFileFormat nije postavljeno nijedno ime datoteke!"
 
 #: crashreportdialog.cpp:19
 msgid "Crash Reporting"
-msgstr ""
+msgstr "Izvještavanje o prekidu rada aplikacije"
 
 #: crashreportdialog.cpp:25
 msgid ""
@@ -108,11 +109,11 @@ msgstr ""
 
 #: mainwindow.cpp:300
 msgid "Missing 'index' parameter."
-msgstr ""
+msgstr "Nedostaje parametar „index”."
 
 #: mainwindow.cpp:302
 msgid "'index' must be a whole number."
-msgstr ""
+msgstr "„indeks” mora biti cijeli broj."
 
 #: mainwindow.cpp:304
 #, qt-format
@@ -320,7 +321,7 @@ msgstr "Dostupni su sljedeći dodaci:"
 
 #: mainwindow.cpp:2244
 msgid "Would you like to update them?"
-msgstr ""
+msgstr "Želiš li ih aktualizirati?"
 
 #: mainwindow.cpp:2282
 msgid "Recover Autosaved Files"
@@ -354,8 +355,9 @@ msgstr ""
 "%1"
 
 #: mainwindow.cpp:2405
+#, fuzzy
 msgid "Missing 'layer' parameter."
-msgstr ""
+msgstr "Nedostaje parametar „layer”."
 
 #: mainwindow.cpp:2408
 msgid "'layer' must be a whole number."
@@ -753,7 +755,7 @@ msgstr ""
 
 #: mainwindow.cpp:4635
 msgid "Cannot remove the last remaining layer."
-msgstr ""
+msgstr "Nije moguće ukloniti zadnji preostali sloj."
 
 #: mainwindow.cpp:4679
 msgid "'visible' must be true or false."
@@ -787,7 +789,7 @@ msgstr ""
 
 #: mainwindow.cpp:4830
 msgid "No molecule"
-msgstr ""
+msgstr "Nema molekule"
 
 #. i18n: file: mainwindow.ui:49
 #. i18n: ectx: property (title), widget (QMenu, menuBuild)
@@ -827,15 +829,15 @@ msgstr ""
 
 #: rpclistener.cpp:734
 msgid "height"
-msgstr ""
+msgstr "visina"
 
 #: rpclistener.cpp:734
 msgid "width"
-msgstr ""
+msgstr "širina"
 
 #: rpclistener.cpp:766
 msgid "Could not render the current view."
-msgstr ""
+msgstr "Nije bilo moguće iscrtati trenutačni prikaz."
 
 #: rpclistener.cpp:795
 msgid "Could not encode the render as PNG."
@@ -872,7 +874,7 @@ msgstr ""
 
 #: targetregistry.cpp:518
 msgid "3D view"
-msgstr ""
+msgstr "3D prikaz"
 
 #: targetregistry.cpp:524
 msgid "The 3D view is not showing."
@@ -1164,7 +1166,7 @@ msgstr ""
 #. i18n: file: renderingdialog.ui:139
 #. i18n: ectx: property (text), widget (QLabel, edgeStrength_label)
 msgid "Outline Width:"
-msgstr ""
+msgstr "Širina konture:"
 
 #. i18n: file: renderingdialog.ui:169
 #. i18n: ectx: property (toolTip), widget (QLabel, edgeOutline_label)
