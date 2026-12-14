@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: avogadro\n"
 "Report-Msgid-Bugs-To: avogadro-devel@lists.sourceforge.net\n"
 "POT-Creation-Date: 2026-12-13 14:29+0000\n"
-"PO-Revision-Date: 2026-11-15 19:04+0000\n"
+"PO-Revision-Date: 2026-12-15 15:51+0000\n"
 "Last-Translator: Eisuke Kawashima <e-kwsm@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Japanese <https://hosted.weblate.org/projects/avogadro/"
 "avogadroapp/ja/>\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "X-Launchpad-Export-Date: 2018-04-13 16:02+0000\n"
 
 #: aboutdialog.cpp:26
@@ -835,11 +835,11 @@ msgstr ""
 
 #: rpclistener.cpp:734
 msgid "height"
-msgstr ""
+msgstr "高さ"
 
 #: rpclistener.cpp:734
 msgid "width"
-msgstr ""
+msgstr "幅"
 
 #: rpclistener.cpp:766
 msgid "Could not render the current view."
