@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: avogadro\n"
 "Report-Msgid-Bugs-To: avogadro-devel@lists.sourceforge.net\n"
-"POT-Creation-Date: 2026-11-15 07:54+0000\n"
+"POT-Creation-Date: 2026-12-13 14:29+0000\n"
 "PO-Revision-Date: 2026-03-21 04:09+0000\n"
 "Last-Translator: தமிழ்நேரம் <tamilneram247@gmail.com>\n"
 "Language-Team: Tamil <https://hosted.weblate.org/projects/avogadro/"
@@ -55,15 +55,15 @@ msgstr "SSL பதிப்பு:"
 msgid "%1 (Diagnostic)"
 msgstr ""
 
-#: backgroundfileformat.cpp:33 backgroundfileformat.cpp:110
+#: backgroundfileformat.cpp:34 backgroundfileformat.cpp:117
 msgid "No molecule set in BackgroundFileFormat!"
 msgstr "பின்னணி வடிவத்தில் எந்த மூலக்கூறும் அமைக்கப்படவில்லை!"
 
-#: backgroundfileformat.cpp:36 backgroundfileformat.cpp:113
+#: backgroundfileformat.cpp:37 backgroundfileformat.cpp:120
 msgid "No file format set in BackgroundFileFormat!"
 msgstr "பின்னணி ஃபைல்ஃபார்மட்டில் கோப்பு வடிவம் எதுவும் அமைக்கப்படவில்லை!"
 
-#: backgroundfileformat.cpp:39 backgroundfileformat.cpp:116
+#: backgroundfileformat.cpp:40 backgroundfileformat.cpp:123
 msgid "No file name set in BackgroundFileFormat!"
 msgstr "பின்னணி ஃபைல்ஃபார்மட்டில் எந்த கோப்பு பெயர் அமைக்கப்படவில்லை!"
 
@@ -105,107 +105,107 @@ msgstr ""
 msgid "Send crash reports to the Avogadro developers"
 msgstr ""
 
-#: mainwindow.cpp:298
+#: mainwindow.cpp:300
 msgid "Missing 'index' parameter."
 msgstr ""
 
-#: mainwindow.cpp:300
+#: mainwindow.cpp:302
 msgid "'index' must be a whole number."
 msgstr ""
 
-#: mainwindow.cpp:302
+#: mainwindow.cpp:304
 #, qt-format
 msgid "'index' %1 is out of range (%2 molecules are open)."
 msgstr ""
 
-#: mainwindow.cpp:628
+#: mainwindow.cpp:630
 msgid "Ready…"
 msgstr "தயார்…"
 
-#: mainwindow.cpp:749
+#: mainwindow.cpp:751
 msgid "Tool"
 msgstr "கருவி"
 
-#: mainwindow.cpp:755
+#: mainwindow.cpp:757
 msgid "Display Types"
 msgstr "காட்சி வகைகள்"
 
-#: mainwindow.cpp:765
+#: mainwindow.cpp:767
 msgid "Display Type Settings"
 msgstr "காட்சி வகை அமைப்புகள்"
 
-#: mainwindow.cpp:769
+#: mainwindow.cpp:771
 msgid "Files"
 msgstr "கோப்புகள்"
 
-#: mainwindow.cpp:780
+#: mainwindow.cpp:782
 msgid "Layers"
 msgstr "அடுக்குகள்"
 
-#: mainwindow.cpp:808
+#: mainwindow.cpp:810
 msgctxt "File toolbar"
 msgid "File"
 msgstr "கோப்பு"
 
-#: mainwindow.cpp:813
+#: mainwindow.cpp:815
 msgctxt "Tools toolbar"
 msgid "Tools"
 msgstr "கருவிகள்"
 
-#: mainwindow.cpp:1373
+#: mainwindow.cpp:1390
 msgid "Untitled"
 msgstr "தலைப்பிடப்படாத"
 
-#: mainwindow.cpp:1378
+#: mainwindow.cpp:1395
 #, qt-format
 msgctxt ""
 "window title: %1 = file name, %2 = • for modified file, %3 = Avogadro version"
 msgid "%1%2 - Avogadro %3"
 msgstr "%1 %2 - அவோகாட்ரோ %3"
 
-#: mainwindow.cpp:1434
+#: mainwindow.cpp:1451
 msgid "Restart needed"
 msgstr "மறுதொடக்கம் தேவை"
 
-#: mainwindow.cpp:1435
+#: mainwindow.cpp:1452
 msgid "Please restart Avogadro to use the new language."
 msgstr "புதிய மொழியைப் பயன்படுத்த அவோகாட்ரோவை மறுதொடக்கம் செய்யுங்கள்."
 
-#: mainwindow.cpp:1482 mainwindow.cpp:3084
+#: mainwindow.cpp:1499 mainwindow.cpp:3113
 msgid "Chemical Markup Language"
 msgstr "வேதியியல் மார்க்அப் மொழி"
 
-#: mainwindow.cpp:1483 mainwindow.cpp:3083
+#: mainwindow.cpp:1500 mainwindow.cpp:3112
 msgid "Chemical JSON"
 msgstr "வேதியியல் சாதொபொகு"
 
-#: mainwindow.cpp:1489
+#: mainwindow.cpp:1506
 msgid "Open chemical file"
 msgstr "வேதியியல் கோப்பு திறந்த"
 
-#: mainwindow.cpp:1507 mainwindow.cpp:1530 mainwindow.cpp:2970
-#: mainwindow.cpp:4286
+#: mainwindow.cpp:1524 mainwindow.cpp:1547 mainwindow.cpp:2994
+#: mainwindow.cpp:4356
 msgid "Cannot open file"
 msgstr "கோப்பைத் திறக்க முடியாது"
 
-#: mainwindow.cpp:1508 mainwindow.cpp:1531 mainwindow.cpp:2971
+#: mainwindow.cpp:1525 mainwindow.cpp:1548 mainwindow.cpp:2995
 #, qt-format
 msgid "Can't open supplied file %1"
 msgstr "வழங்கப்பட்ட கோப்பு %1 ஐ திறக்க முடியாது"
 
-#: mainwindow.cpp:1521
+#: mainwindow.cpp:1538
 msgid "Open Molecule"
 msgstr "திறந்த மூலக்கூறு"
 
-#: mainwindow.cpp:1544 mainwindow.cpp:2966
+#: mainwindow.cpp:1561 mainwindow.cpp:2990
 msgid "Select file reader"
 msgstr "கோப்பு வாசகரைத் தேர்ந்தெடுக்கவும்"
 
-#: mainwindow.cpp:1579
+#: mainwindow.cpp:1596
 msgid "Reading File"
 msgstr "கோப்பைப் படித்தல்"
 
-#: mainwindow.cpp:1581 mainwindow.cpp:1605
+#: mainwindow.cpp:1598 mainwindow.cpp:1622
 #, qt-format
 msgid ""
 "Opening file '%1'\n"
@@ -214,16 +214,16 @@ msgstr ""
 "'%1' கோப்பைத் திறக்கும்\n"
 " '%2' உடன்"
 
-#: mainwindow.cpp:1693
+#: mainwindow.cpp:1710
 #, qt-format
 msgid "Molecule loaded (%1 atoms, %2 bonds)"
 msgstr "மூலக்கூறு ஏற்றப்பட்டது ( %1 அணுக்கள், %2 பிணைப்புகள்)"
 
-#: mainwindow.cpp:1703
+#: mainwindow.cpp:1720
 msgid "File error"
 msgstr "கோப்பு பிழை"
 
-#: mainwindow.cpp:1704
+#: mainwindow.cpp:1721
 #, qt-format
 msgid ""
 "Error while reading file '%1':\n"
@@ -232,17 +232,17 @@ msgstr ""
 "'%1' கோப்பைப் படிக்கும்போது பிழை:\n"
 " %2"
 
-#: mainwindow.cpp:1737
+#: mainwindow.cpp:1754
 #, qt-format
 msgctxt "%1 = filename"
 msgid "Saved file %1"
 msgstr "சேமித்த கோப்பு %1"
 
-#: mainwindow.cpp:1754
+#: mainwindow.cpp:1771
 msgid "Error saving file"
 msgstr "கோப்பைச் சேமிப்பதில் பிழை"
 
-#: mainwindow.cpp:1755
+#: mainwindow.cpp:1772
 #, qt-format
 msgctxt "%1 = file name, %2 = error message"
 msgid ""
@@ -252,19 +252,19 @@ msgstr ""
 "'%1' சேமிக்கும் போது பிழை:\n"
 " %2"
 
-#: mainwindow.cpp:1760
+#: mainwindow.cpp:1777
 msgid "The save was canceled."
 msgstr ""
 
-#: mainwindow.cpp:1821 mainwindow.cpp:1824
+#: mainwindow.cpp:1838 mainwindow.cpp:1841
 msgid "untitled"
 msgstr "தலைப்பிடப்படாத"
 
-#: mainwindow.cpp:2061
+#: mainwindow.cpp:2078
 msgid "Found Previous Avogadro Files"
 msgstr "முந்தைய அவகாட்ரோ கோப்புகள் கண்டுபிடிக்கப்பட்டன"
 
-#: mainwindow.cpp:2063
+#: mainwindow.cpp:2080
 #, qt-format
 msgid ""
 "Files from a previous version of Avogadro were found in the plugins "
@@ -277,19 +277,19 @@ msgstr ""
 "\n"
 "இந்தக் கோப்புகள் இனி தேவைப்படாது மற்றும் பாதுகாப்பாக அகற்றப்படலாம்."
 
-#: mainwindow.cpp:2070
+#: mainwindow.cpp:2087
 msgid "Remove Old Files"
 msgstr "பழைய கோப்புகளை அகற்று"
 
-#: mainwindow.cpp:2071
+#: mainwindow.cpp:2088
 msgid "Keep Files"
 msgstr "கோப்புகளை வைத்திருங்கள்"
 
-#: mainwindow.cpp:2211
+#: mainwindow.cpp:2228
 msgid "Let’s finish your setup"
 msgstr "உங்கள் அமைப்பை முடிப்போம்"
 
-#: mainwindow.cpp:2212
+#: mainwindow.cpp:2229
 msgid ""
 "Avogadro can generate input files for Gaussian, ORCA, and other "
 "computational chemistry packages."
@@ -297,35 +297,35 @@ msgstr ""
 "அவகாட்ரோ காசியன், ORCA மற்றும் பிற கணக்கீட்டு வேதியியல் தொகுப்புகளுக்கான உள்ளீட்டு "
 "கோப்புகளை உருவாக்க முடியும்."
 
-#: mainwindow.cpp:2217
+#: mainwindow.cpp:2234
 msgid "This requires setup that will download and configure Python."
 msgstr "இதற்கு பைத்தானைப் பதிவிறக்கி உள்ளமைக்கும் அமைப்பு தேவை."
 
-#: mainwindow.cpp:2219
+#: mainwindow.cpp:2236
 msgid "This requires setup to configure a Python environment."
 msgstr "இதற்கு பைதான் சூழலை உள்ளமைக்க அமைக்க வேண்டும்."
 
-#: mainwindow.cpp:2223
+#: mainwindow.cpp:2240
 msgid "This may require an Internet connection."
 msgstr "இதற்கு இணைய இணைப்பு தேவைப்படலாம்."
 
-#: mainwindow.cpp:2225
+#: mainwindow.cpp:2242
 msgid "Install updated plugins?"
 msgstr "புதுப்பிக்கப்பட்ட செருகுநிரல்களை நிறுவவா?"
 
-#: mainwindow.cpp:2226
+#: mainwindow.cpp:2243
 msgid "The following plugins are available:"
 msgstr "பின்வரும் செருகுநிரல்கள் கிடைக்கின்றன:"
 
-#: mainwindow.cpp:2227
+#: mainwindow.cpp:2244
 msgid "Would you like to update them?"
 msgstr ""
 
-#: mainwindow.cpp:2265
+#: mainwindow.cpp:2282
 msgid "Recover Autosaved Files"
 msgstr "தானாக சேமிக்கப்பட்ட கோப்புகளை மீட்டெடுக்கவும்"
 
-#: mainwindow.cpp:2266
+#: mainwindow.cpp:2283
 msgid ""
 "Autosave files were found from a previous session.\n"
 "Would you like to recover them?"
@@ -333,15 +333,15 @@ msgstr ""
 "முந்தைய அமர்விலிருந்து தானாகச் சேமிக்கும் கோப்புகள் கண்டறியப்பட்டன. \n"
 "அவற்றை மீட்டெடுக்க விரும்புகிறீர்களா?"
 
-#: mainwindow.cpp:2330 mainwindow.cpp:2335
+#: mainwindow.cpp:2347 mainwindow.cpp:2352
 msgid "Unknown error"
 msgstr "தெரியாத பிழை"
 
-#: mainwindow.cpp:2333
+#: mainwindow.cpp:2350
 msgid "Error: Failed to initialize OpenGL context"
 msgstr "பிழை: ஓபன்சிஎல் சூழலைத் தொடங்குவதில் தோல்வி"
 
-#: mainwindow.cpp:2334
+#: mainwindow.cpp:2351
 #, qt-format
 msgid ""
 "OpenGL 4.0 or greater required, exiting.\n"
@@ -352,71 +352,71 @@ msgstr ""
 "\n"
 "%1"
 
-#: mainwindow.cpp:2388
+#: mainwindow.cpp:2405
 msgid "Missing 'layer' parameter."
 msgstr ""
 
-#: mainwindow.cpp:2391
+#: mainwindow.cpp:2408
 msgid "'layer' must be a whole number."
 msgstr ""
 
-#: mainwindow.cpp:2394
+#: mainwindow.cpp:2411
 #, qt-format
 msgid "'layer' %1 is out of range."
 msgstr ""
 
-#: mainwindow.cpp:2681
+#: mainwindow.cpp:2698
 #, qt-format
 msgctxt "settings for a particular display type like wireframe"
 msgid "%1 Settings"
 msgstr "%1 அமைப்புகள்"
 
-#: mainwindow.cpp:2812 rpclistener.cpp:677
+#: mainwindow.cpp:2829 rpclistener.cpp:687
 msgid "There is no active 3D view to render."
 msgstr ""
 
-#: mainwindow.cpp:2835
+#: mainwindow.cpp:2859
 msgid "PNG"
 msgstr "பி.என்.சி."
 
-#: mainwindow.cpp:2841
+#: mainwindow.cpp:2865
 msgid "Common image formats"
 msgstr "பொதுவான பட வடிவங்கள்"
 
-#: mainwindow.cpp:2843
+#: mainwindow.cpp:2867
 msgid "All files"
 msgstr "அனைத்து கோப்புகள்"
 
-#: mainwindow.cpp:2843
+#: mainwindow.cpp:2867
 msgid "BMP"
 msgstr "பி.எம்.பி."
 
-#: mainwindow.cpp:2844
+#: mainwindow.cpp:2868
 msgid "JPEG"
 msgstr "Jpeg"
 
-#: mainwindow.cpp:2870
+#: mainwindow.cpp:2894
 msgid "Export Bitmap Graphics"
 msgstr "பிட்மேப் கிராபிக்ச் ஏற்றுமதி"
 
 #. i18n: file: mainwindow.ui:14
 #. i18n: ectx: property (windowTitle), widget (QMainWindow, MainWindow)
-#: mainwindow.cpp:2911 mainwindow.cpp:2936 mainwindow.cpp:3056
-#: mainwindow.cpp:3998:34
+#: mainwindow.cpp:2935 mainwindow.cpp:2960 mainwindow.cpp:3082
+#: mainwindow.cpp:3194 mainwindow.cpp:4068:34
 msgid "Avogadro"
 msgstr "அவோகாட்ரோ"
 
-#: mainwindow.cpp:2912
+#: mainwindow.cpp:2936
 #, qt-format
 msgid "Cannot render the image: %1"
 msgstr ""
 
-#: mainwindow.cpp:2937
+#: mainwindow.cpp:2961
 #, qt-format
 msgid "Cannot save file %1."
 msgstr "கோப்பு %1 ஐ சேமிக்க முடியாது."
 
-#: mainwindow.cpp:3057
+#: mainwindow.cpp:3083
 msgid ""
 "This file was imported from a non-standard format which may not be able to "
 "write all of the information in the molecule.\n"
@@ -429,23 +429,33 @@ msgstr ""
 " தற்போதைய வடிவமைப்பிற்கு ஏற்றுமதி செய்ய விரும்புகிறீர்களா, அல்லது நிலையான வடிவத்தில் "
 "சேமிக்க விரும்புகிறீர்களா?"
 
-#: mainwindow.cpp:3064
+#: mainwindow.cpp:3090
 msgid "Export"
 msgstr "ஏற்றுமதி"
 
-#: mainwindow.cpp:3089
+#: mainwindow.cpp:3118
 msgid "Save chemical file"
 msgstr "வேதியியல் கோப்பை சேமிக்கவும்"
 
-#: mainwindow.cpp:3134
+#: mainwindow.cpp:3168
 msgid "Export Molecule"
 msgstr "ஏற்றுமதி மூலக்கூறு"
 
-#: mainwindow.cpp:3257
+#: mainwindow.cpp:3195
+msgid "Atoms on hidden layers will not be saved in this format."
+msgstr ""
+
+#: mainwindow.cpp:3197
+msgid ""
+"Only Chemical JSON (.cjson) keeps hidden layers. Show the layers first to "
+"include their atoms, or save as Chemical JSON."
+msgstr ""
+
+#: mainwindow.cpp:3327
 msgid "Saving File in Progress…"
 msgstr "கோப்பைச் சேமிப்பது முன்னேற்றத்தில் உள்ளது…"
 
-#: mainwindow.cpp:3259
+#: mainwindow.cpp:3329
 #, qt-format
 msgctxt "%1 = file name, %2 = format"
 msgid ""
@@ -455,43 +465,43 @@ msgstr ""
 "கோப்பு “%1”\n"
 " “%2” உடன்"
 
-#: mainwindow.cpp:3392
+#: mainwindow.cpp:3462
 #, qt-format
 msgid "&Undo %1"
 msgstr "& %1 ஐ செயல்தவிர்க்கவும்"
 
 #. i18n: file: mainwindow.ui:194
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3395 mainwindow.cpp:3667:118
+#: mainwindow.cpp:3465 mainwindow.cpp:3737:118
 msgid "&Undo"
 msgstr "செயல்தவிர் (&u)"
 
-#: mainwindow.cpp:3400
+#: mainwindow.cpp:3470
 #, qt-format
 msgid "&Redo %1"
 msgstr "& மீண்டும் %1"
 
 #. i18n: file: mainwindow.ui:206
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3403 mainwindow.cpp:3675:124
+#: mainwindow.cpp:3473 mainwindow.cpp:3745:124
 msgid "&Redo"
 msgstr "மீண்டும்செய் (&r)"
 
-#: mainwindow.cpp:3523
+#: mainwindow.cpp:3593
 msgid "&Testing"
 msgstr "& சோதனை"
 
-#: mainwindow.cpp:3525
+#: mainwindow.cpp:3595
 msgid "&Record Test…"
 msgstr "&பதிவு சோதனை…"
 
-#: mainwindow.cpp:3528
+#: mainwindow.cpp:3598
 msgid "&Play Test…"
 msgstr "&சோதனை விளையாடு…"
 
 #. i18n: file: mainwindow.ui:32
 #. i18n: ectx: property (title), widget (QMenu, menuFile)
-#: mainwindow.cpp:3537 menubuilder.cpp:114:37
+#: mainwindow.cpp:3607 menubuilder.cpp:114:37
 msgid "&File"
 msgstr "கோப்பு (&f)"
 
@@ -499,13 +509,13 @@ msgstr "கோப்பு (&f)"
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #. i18n: file: mainwindow.ui:129
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3539:76 rc.cpp:82
+#: mainwindow.cpp:3609:76 rc.cpp:82
 msgid "&New"
 msgstr "&புதிய"
 
 #. i18n: file: mainwindow.ui:82
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3554:52
+#: mainwindow.cpp:3624:52
 msgid "&Open…"
 msgstr "& திறந்த…"
 
@@ -513,7 +523,7 @@ msgstr "& திறந்த…"
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #. i18n: file: mainwindow.ui:142
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3568:85 rc.cpp:91
+#: mainwindow.cpp:3638:85 rc.cpp:91
 msgid "&Close"
 msgstr "மூடு (&c)"
 
@@ -521,35 +531,35 @@ msgstr "மூடு (&c)"
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #. i18n: file: mainwindow.ui:155
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3581:94 rc.cpp:100
+#: mainwindow.cpp:3651:94 rc.cpp:100
 msgid "&Save"
 msgstr "சேமி (&s)"
 
 #. i18n: file: mainwindow.ui:160
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3593:103
+#: mainwindow.cpp:3663:103
 msgid "Save &As…"
 msgstr "சேமிக்கவும்…"
 
 #. i18n: file: mainwindow.ui:328
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3606:196
+#: mainwindow.cpp:3676:196
 msgid "&Export"
 msgstr "& ஏற்றுமதி"
 
-#: mainwindow.cpp:3607
+#: mainwindow.cpp:3677
 msgid "&Molecule…"
 msgstr "& மூலக்கூறு…"
 
-#: mainwindow.cpp:3614
+#: mainwindow.cpp:3684
 msgid "Export Molecule…"
 msgstr "ஏற்றுமதி மூலக்கூறு…"
 
-#: mainwindow.cpp:3621
+#: mainwindow.cpp:3691
 msgid "&Graphics…"
 msgstr "& கிராபிக்ச்…"
 
-#: mainwindow.cpp:3628
+#: mainwindow.cpp:3698
 msgid "Export Graphics…"
 msgstr "கிராபிக்ச் ஏற்றுமதி…"
 
@@ -557,225 +567,225 @@ msgstr "கிராபிக்ச் ஏற்றுமதி…"
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #. i18n: file: mainwindow.ui:106
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3636:61 rc.cpp:67
+#: mainwindow.cpp:3706:61 rc.cpp:67
 msgid "&Quit"
 msgstr "&வெளியேறு"
 
 #. i18n: file: mainwindow.ui:318
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3646:190
+#: mainwindow.cpp:3716:190
 msgid "Open Recent"
 msgstr "அண்மைக் கால திறப்பு"
 
-#: mainwindow.cpp:3660
+#: mainwindow.cpp:3730
 msgid "No recent files"
 msgstr "அண்மைக் கால கோப்புகள் இல்லை"
 
 #. i18n: file: mainwindow.ui:59
 #. i18n: ectx: property (title), widget (QMenu, menuEdit)
-#: mainwindow.cpp:3666 menubuilder.cpp:114:46
+#: mainwindow.cpp:3736 menubuilder.cpp:114:46
 msgid "&Edit"
 msgstr "திருத்து (&e)"
 
-#: mainwindow.cpp:3683
+#: mainwindow.cpp:3753
 msgid "&Copy Graphics"
 msgstr "& கிராபிக்ச் நகலெடுக்கவும்"
 
-#: mainwindow.cpp:3687
+#: mainwindow.cpp:3757
 msgid "Ctrl+Alt+C"
 msgstr "Ctrl+alt+c"
 
 #. i18n: file: mainwindow.ui:54
 #. i18n: ectx: property (title), widget (QMenu, menuView)
-#: mainwindow.cpp:3700 menubuilder.cpp:114:43
+#: mainwindow.cpp:3770 menubuilder.cpp:114:43
 msgid "&View"
 msgstr "காண்க (&v)"
 
-#: mainwindow.cpp:3701
+#: mainwindow.cpp:3771
 msgid "Set Background Color…"
 msgstr "பின்னணி நிறத்தை அமைக்கவும்…"
 
-#: mainwindow.cpp:3705
+#: mainwindow.cpp:3775
 msgid "Rendering…"
 msgstr "ரெண்டரிங்…"
 
-#: mainwindow.cpp:3713
+#: mainwindow.cpp:3783
 msgid "Projection"
 msgstr "திட்டம்"
 
-#: mainwindow.cpp:3714
+#: mainwindow.cpp:3784
 msgid "Perspective"
 msgstr "முன்னோக்கு"
 
-#: mainwindow.cpp:3721
+#: mainwindow.cpp:3791
 msgid "Orthographic"
 msgstr "ஆர்த்தோகிராஃபிக்"
 
-#: mainwindow.cpp:3740
+#: mainwindow.cpp:3810
 msgid "&Extensions"
 msgstr "நீட்டிப்புகள்"
 
-#: mainwindow.cpp:3742
+#: mainwindow.cpp:3812
 msgid "User Interface Language…"
 msgstr "பயனர் இடைமுக மொழி…"
 
-#: mainwindow.cpp:3746
+#: mainwindow.cpp:3816
 msgid "&Periodic Table…"
 msgstr "கால அட்டவணை…"
 
-#: mainwindow.cpp:3752 menubuilder.cpp:118
+#: mainwindow.cpp:3822 menubuilder.cpp:118
 msgid "&Help"
 msgstr "உதவி (&h)"
 
 #. i18n: file: mainwindow.ui:182
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3753:115
+#: mainwindow.cpp:3823:115
 msgid "&About"
 msgstr "&பற்றி"
 
-#: mainwindow.cpp:3758
+#: mainwindow.cpp:3828
 msgid "&Discussion Forum"
 msgstr "கலந்துரையாடல் மன்றம்"
 
-#: mainwindow.cpp:3762
+#: mainwindow.cpp:3832
 msgid "&Avogadro Website"
 msgstr "& அவோகாட்ரோ வலைத்தளம்"
 
-#: mainwindow.cpp:3766
+#: mainwindow.cpp:3836
 msgid "&Report a Bug"
 msgstr "ஒரு பிழையைப் புகாரளிக்கவும்"
 
-#: mainwindow.cpp:3773
+#: mainwindow.cpp:3843
 msgid "&Crash Reporting…"
 msgstr ""
 
-#: mainwindow.cpp:3779
+#: mainwindow.cpp:3849
 msgid "&Suggest a Feature"
 msgstr "ஒரு அம்சத்தை பரிந்துரைக்கவும்"
 
-#: mainwindow.cpp:3852
+#: mainwindow.cpp:3922
 msgid "System Language"
 msgstr "கணினி மொழி"
 
-#: mainwindow.cpp:3860
+#: mainwindow.cpp:3930
 msgid "Language"
 msgstr "மொழி"
 
-#: mainwindow.cpp:3860
+#: mainwindow.cpp:3930
 msgid "User Interface Language:"
 msgstr "பயனர் இடைமுக மொழி:"
 
-#: mainwindow.cpp:3983
+#: mainwindow.cpp:4053
 #, qt-format
 msgid "All supported formats (%1);;All files (*);;"
 msgstr "அனைத்து உதவி வடிவங்களும் (%1) ;; அனைத்து கோப்புகளும் (*) ;;"
 
-#: mainwindow.cpp:3999
+#: mainwindow.cpp:4069
 msgid "Do you want to save the changes to the document?"
 msgstr "ஆவணத்தில் மாற்றங்களைச் சேமிக்க விரும்புகிறீர்களா?"
 
-#: mainwindow.cpp:4007
+#: mainwindow.cpp:4077
 msgid "Your changes will be lost if you don't save them."
 msgstr "நீங்கள் அவற்றைக் காப்பாற்றாவிட்டால் உங்கள் மாற்றங்கள் இழக்கப்படும்."
 
-#: mainwindow.cpp:4012
+#: mainwindow.cpp:4082
 msgctxt "Save"
 msgid "Ctrl+S"
 msgstr "Ctrl+s"
 
-#: mainwindow.cpp:4014
+#: mainwindow.cpp:4084
 msgctxt "Discard"
 msgid "Ctrl+D"
 msgstr "Ctrl+d"
 
-#: mainwindow.cpp:4101
+#: mainwindow.cpp:4171
 msgid "Network Download Failed"
 msgstr "பிணையம் பதிவிறக்கம் தோல்வியடைந்தது"
 
-#: mainwindow.cpp:4102
+#: mainwindow.cpp:4172
 msgid "Network timeout or other error."
 msgstr "பிணைய நேரம் முடிந்தது அல்லது பிற பிழை."
 
-#: mainwindow.cpp:4189
+#: mainwindow.cpp:4259
 #, qt-format
 msgid "Your version: %1"
 msgstr "உங்கள் பதிப்பு: %1"
 
-#: mainwindow.cpp:4190
+#: mainwindow.cpp:4260
 #, qt-format
 msgid "New version: %1"
 msgstr "புதிய பதிப்பு: %1"
 
-#: mainwindow.cpp:4192
+#: mainwindow.cpp:4262
 msgid "An update is available, do you want to download it now?\n"
 msgstr "ஒரு புதுப்பிப்பு கிடைக்கிறது, இப்போது அதை பதிவிறக்கம் செய்ய விரும்புகிறீர்களா?\n"
 
-#: mainwindow.cpp:4194
+#: mainwindow.cpp:4264
 msgid "Version Update"
 msgstr "பதிப்பு புதுப்பிப்பு"
 
-#: mainwindow.cpp:4252
+#: mainwindow.cpp:4322
 #, qt-format
 msgid "Error while loading the “%1” file format."
 msgstr "“%1” கோப்பு வடிவமைப்பை ஏற்றும்போது பிழை."
 
-#: mainwindow.cpp:4277
+#: mainwindow.cpp:4347
 msgid "Select file format"
 msgstr "கோப்பு வடிவமைப்பைத் தேர்ந்தெடுக்கவும்"
 
-#: mainwindow.cpp:4287 mainwindow.cpp:4304
+#: mainwindow.cpp:4357 mainwindow.cpp:4374
 #, qt-format
 msgid "Avogadro cannot open “%1”."
 msgstr "அவோகாட்ரோ “%1” ஐ திறக்க முடியாது."
 
-#: mainwindow.cpp:4303
+#: mainwindow.cpp:4373
 msgid "Cannot open files"
 msgstr "கோப்புகளைத் திறக்க முடியாது"
 
-#: mainwindow.cpp:4488
+#: mainwindow.cpp:4558
 msgid "The plugin was unloaded."
 msgstr ""
 
-#: mainwindow.cpp:4536 mainwindow.cpp:4555 mainwindow.cpp:4578
-#: mainwindow.cpp:4597 mainwindow.cpp:4625 rpclistener.cpp:653
+#: mainwindow.cpp:4606 mainwindow.cpp:4625 mainwindow.cpp:4648
+#: mainwindow.cpp:4667 mainwindow.cpp:4695 rpclistener.cpp:655
 msgid "No molecule is open."
 msgstr ""
 
-#: mainwindow.cpp:4565
+#: mainwindow.cpp:4635
 msgid "Cannot remove the last remaining layer."
 msgstr ""
 
-#: mainwindow.cpp:4609
+#: mainwindow.cpp:4679
 msgid "'visible' must be true or false."
 msgstr ""
 
-#: mainwindow.cpp:4637
+#: mainwindow.cpp:4707
 msgid "'locked' must be true or false."
 msgstr ""
 
-#: mainwindow.cpp:4687
+#: mainwindow.cpp:4757
 msgid ""
 "The molecule has unsaved changes; pass discard: true to close it anyway."
 msgstr ""
 
-#: mainwindow.cpp:4704
+#: mainwindow.cpp:4774
 msgid "There is nothing to undo."
 msgstr ""
 
-#: mainwindow.cpp:4705
+#: mainwindow.cpp:4775
 msgid "There is nothing to redo."
 msgstr ""
 
-#: mainwindow.cpp:4720
+#: mainwindow.cpp:4790
 msgid "There is no active view."
 msgstr ""
 
-#: mainwindow.cpp:4734
+#: mainwindow.cpp:4804
 #, qt-format
 msgid "Unknown tool '%1'."
 msgstr ""
 
-#: mainwindow.cpp:4760
+#: mainwindow.cpp:4830
 msgid "No molecule"
 msgstr ""
 
@@ -799,103 +809,103 @@ msgstr "Se & ttings"
 msgid "&Window"
 msgstr "சாளரம் (&w)"
 
-#: rpclistener.cpp:294
+#: rpclistener.cpp:296
 msgid "Avogadro is shutting down."
 msgstr ""
 
-#: rpclistener.cpp:693
+#: rpclistener.cpp:703
 #, qt-format
 msgid "%1 must be a whole number from %2 to %3."
 msgstr ""
 
-#: rpclistener.cpp:722
+#: rpclistener.cpp:732
 #, qt-format
 msgid ""
 "The %1 derived from the view's aspect ratio, %2, is outside the range 1 to "
 "%3."
 msgstr ""
 
-#: rpclistener.cpp:724
+#: rpclistener.cpp:734
 msgid "height"
 msgstr ""
 
-#: rpclistener.cpp:724
+#: rpclistener.cpp:734
 msgid "width"
 msgstr ""
 
-#: rpclistener.cpp:756
+#: rpclistener.cpp:766
 msgid "Could not render the current view."
 msgstr ""
 
-#: rpclistener.cpp:785
+#: rpclistener.cpp:795
 msgid "Could not encode the render as PNG."
 msgstr ""
 
-#: rpclistener.cpp:826
+#: rpclistener.cpp:836
 #, qt-format
 msgid "%1 needs a \"target\" string."
 msgstr ""
 
-#: rpclistener.cpp:836
+#: rpclistener.cpp:846
 msgid "highlightTarget's callout must be a string."
 msgstr ""
 
-#: rpclistener.cpp:884 rpclistener.cpp:895
+#: rpclistener.cpp:894 rpclistener.cpp:905
 msgid "No active view."
 msgstr ""
 
-#: rpclistener.cpp:905
+#: rpclistener.cpp:915
 msgid "setCamera's modelView must be exactly 16 numbers, in row-major order."
 msgstr ""
 
-#: rpclistener.cpp:969 rpclistener.cpp:1045
+#: rpclistener.cpp:979 rpclistener.cpp:1055
 msgid "The command failed."
 msgstr ""
 
-#: rpclistener.cpp:975
+#: rpclistener.cpp:985
 msgid "That plugin is already running a command."
 msgstr ""
 
-#: rpclistener.cpp:1007
+#: rpclistener.cpp:1017
 msgid "The command timed out."
 msgstr ""
 
-#: targetregistry.cpp:517
+#: targetregistry.cpp:518
 msgid "3D view"
 msgstr ""
 
-#: targetregistry.cpp:523
+#: targetregistry.cpp:524
 msgid "The 3D view is not showing."
 msgstr ""
 
-#: targetregistry.cpp:534
+#: targetregistry.cpp:535
 msgid "\"tool\" reports the active tool; it has nothing to outline."
 msgstr ""
 
-#: targetregistry.cpp:573
+#: targetregistry.cpp:574
 msgid "The tool bar button is not showing."
 msgstr ""
 
-#: targetregistry.cpp:621
+#: targetregistry.cpp:622
 msgid "The Draw tool's settings are not showing. Choose the Draw tool first."
 msgstr ""
 
-#: targetregistry.cpp:821
+#: targetregistry.cpp:822
 #, qt-format
 msgid "Unknown UI target \"%1\"."
 msgstr ""
 
-#: targetregistry.cpp:837
+#: targetregistry.cpp:838
 #, qt-format
 msgid "UI target \"%1\" is not available."
 msgstr ""
 
-#: targetregistry.cpp:840
+#: targetregistry.cpp:841
 #, qt-format
 msgid "UI target \"%1\" is not visible."
 msgstr ""
 
-#: targetregistry.cpp:908
+#: targetregistry.cpp:909
 msgid "There is no window to draw on."
 msgstr ""
 
@@ -1125,103 +1135,103 @@ msgstr "சுற்றுப்புற மறுப்பு நிழல்�
 msgid "Ambient Occlusion:"
 msgstr "சுற்றுப்புற மறுப்பு:"
 
-#. i18n: file: renderingdialog.ui:43
+#. i18n: file: renderingdialog.ui:46
 #. i18n: ectx: property (text), widget (QCheckBox, aoEnableCheckBox)
-#. i18n: file: renderingdialog.ui:108
+#. i18n: file: renderingdialog.ui:114
 #. i18n: ectx: property (text), widget (QCheckBox, edEnableCheckBox)
-#. i18n: file: renderingdialog.ui:193
+#. i18n: file: renderingdialog.ui:208
 #. i18n: ectx: property (text), widget (QCheckBox, fogEnableCheckBox)
-#. i18n: file: renderingdialog.ui:295
+#. i18n: file: renderingdialog.ui:319
 #. i18n: ectx: property (text), widget (QCheckBox, dofEnableCheckBox)
 msgid "Enable"
 msgstr "இயக்கு"
 
-#. i18n: file: renderingdialog.ui:85
+#. i18n: file: renderingdialog.ui:88
 #. i18n: ectx: property (toolTip), widget (QLabel, shadow_label)
 msgid "Strength of the ambient shadows"
 msgstr "சுற்றுப்புற நிழல்களின் வலிமை"
 
-#. i18n: file: renderingdialog.ui:88
+#. i18n: file: renderingdialog.ui:91
 #. i18n: ectx: property (text), widget (QLabel, shadow_label)
 msgid "Shadow Strength:"
 msgstr "நிழல் வலிமை:"
 
-#. i18n: file: renderingdialog.ui:130
+#. i18n: file: renderingdialog.ui:136
 #. i18n: ectx: property (toolTip), widget (QLabel, edgeStrength_label)
 msgid "Thickness of the outline, in pixels"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:133
+#. i18n: file: renderingdialog.ui:139
 #. i18n: ectx: property (text), widget (QLabel, edgeStrength_label)
 msgid "Outline Width:"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:160
+#. i18n: file: renderingdialog.ui:169
 #. i18n: ectx: property (toolTip), widget (QLabel, edgeOutline_label)
 msgid "Add an outline to edge atoms"
 msgstr "விளிம்பு அணுக்களுக்கு ஒரு அவுட்லைன் சேர்க்கவும்"
 
-#. i18n: file: renderingdialog.ui:163
+#. i18n: file: renderingdialog.ui:172
 #. i18n: ectx: property (text), widget (QLabel, edgeOutline_label)
 msgid "Edge Outline:"
 msgstr "எட்ச் அவுட்லைன்:"
 
-#. i18n: file: renderingdialog.ui:181
+#. i18n: file: renderingdialog.ui:193
 #. i18n: ectx: property (toolTip), widget (QLabel, enableFog_label)
 msgid "Fog effect for depth cue"
 msgstr "ஆழமான குறிப்புக்கு மூடுபனி விளைவு"
 
-#. i18n: file: renderingdialog.ui:184
+#. i18n: file: renderingdialog.ui:196
 #. i18n: ectx: property (text), widget (QLabel, enableFog_label)
 msgid "Fog:"
 msgstr "மூடுபனி:"
 
-#. i18n: file: renderingdialog.ui:215
+#. i18n: file: renderingdialog.ui:230
 #. i18n: ectx: property (text), widget (QLabel, fogStrength_label)
 msgid "Fog Strength:"
 msgstr "மூடுபனி வலிமை:"
 
-#. i18n: file: renderingdialog.ui:245
+#. i18n: file: renderingdialog.ui:263
 #. i18n: ectx: property (text), widget (QLabel, fogPosition_label)
 msgid "Fog Position:"
 msgstr "மூடுபனி நிலை:"
 
-#. i18n: file: renderingdialog.ui:283
+#. i18n: file: renderingdialog.ui:304
 #. i18n: ectx: property (toolTip), widget (QLabel, depthBlurEnable_label)
 msgid "Add a depth blur"
 msgstr "ஆழமான மங்கலைச் சேர்க்கவும்"
 
-#. i18n: file: renderingdialog.ui:286
+#. i18n: file: renderingdialog.ui:307
 #. i18n: ectx: property (text), widget (QLabel, depthBlurEnable_label)
 msgid "Depth Blur:"
 msgstr "ஆழம் மங்கலானது:"
 
-#. i18n: file: renderingdialog.ui:317
+#. i18n: file: renderingdialog.ui:341
 #. i18n: ectx: property (toolTip), widget (QLabel, blurStrength_label)
 msgid "Strength of the depth blur"
 msgstr "ஆழத்தின் வலிமை மங்கலானது"
 
-#. i18n: file: renderingdialog.ui:320
+#. i18n: file: renderingdialog.ui:344
 #. i18n: ectx: property (text), widget (QLabel, blurStrength_label)
 msgid "Blur Strength :"
 msgstr "மங்கலான வலிமை:"
 
-#. i18n: file: renderingdialog.ui:347
+#. i18n: file: renderingdialog.ui:374
 #. i18n: ectx: property (toolTip), widget (QLabel, blurPosition_label)
 msgid "Position of the depth blur"
 msgstr "ஆழம் மங்கலின் நிலை"
 
-#. i18n: file: renderingdialog.ui:350
+#. i18n: file: renderingdialog.ui:377
 #. i18n: ectx: property (text), widget (QLabel, blurPosition_label)
 msgid "Blur Position:"
 msgstr "மங்கலான நிலை:"
 
-#. i18n: file: renderingdialog.ui:384
+#. i18n: file: renderingdialog.ui:414
 #. i18n: ectx: property (text), widget (QPushButton, saveButton)
 msgid "Save"
 msgstr "சேமி"
 
-#. i18n: file: renderingdialog.ui:404
+#. i18n: file: renderingdialog.ui:434
 #. i18n: ectx: property (text), widget (QPushButton, closeButton)
 msgid "Close"
 msgstr "மூடு"
