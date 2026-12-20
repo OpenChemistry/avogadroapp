@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: avogadro\n"
 "Report-Msgid-Bugs-To: avogadro-devel@lists.sourceforge.net\n"
 "POT-Creation-Date: 2026-12-13 14:29+0000\n"
-"PO-Revision-Date: 2026-12-04 16:16+0000\n"
+"PO-Revision-Date: 2026-12-20 11:59+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/avogadro/"
@@ -21,7 +21,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "X-Launchpad-Export-Date: 2018-04-13 16:02+0000\n"
 
 #: aboutdialog.cpp:26
@@ -455,13 +455,15 @@ msgstr "Exportera molekyl"
 
 #: mainwindow.cpp:3195
 msgid "Atoms on hidden layers will not be saved in this format."
-msgstr ""
+msgstr "Atomer på dolda lager sparas inte i det här formatet."
 
 #: mainwindow.cpp:3197
 msgid ""
 "Only Chemical JSON (.cjson) keeps hidden layers. Show the layers first to "
 "include their atoms, or save as Chemical JSON."
 msgstr ""
+"Endast Chemical JSON (.cjson) bevarar dolda lager. Visa först lagren för att "
+"ta med deras atomer, eller spara som Chemical JSON."
 
 #: mainwindow.cpp:3327
 msgid "Saving File in Progress…"
