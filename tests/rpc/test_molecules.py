@@ -221,6 +221,26 @@ def test_modified_follows_edit_undo_redo(avo, butane):
     assert avo.info()["fileName"] == ""
 
 
+def test_modified_follows_the_saved_state(avo, butane, tmp_path):
+    """A save moves the state that undo and redo call unmodified: undoing past
+    it leaves the file with an edit that the document no longer has."""
+    avo.call("openFile", {"fileName": str(butane)})
+    avo.data("editDistance", {"atoms": [0, 1], "value": 2.5})
+    avo.call("exportFile", {"fileName": str(tmp_path / "saved.cjson")}, wait=True)
+    assert avo.info()["modified"] is False
+
+    state = avo.data("undo")  # past the save, to the start of the stack
+    assert (state["canUndo"], state["modified"]) == (False, True)
+    state = avo.data("redo")  # back at the save
+    assert (state["canUndo"], state["modified"]) == (True, False)
+
+    avo.data("editDistance", {"atoms": [0, 1], "value": 3.0})
+    assert avo.info()["modified"] is True
+    state = avo.data("undo")  # back at the save, with the first edit below it
+    assert (state["canUndo"], state["modified"]) == (True, False)
+    assert avo.data("redo")["modified"] is True
+
+
 def test_selection_effect_on_modified_is_reported(avo, butane, record_property):
     """Records, and deliberately does not assert, what selecting atoms does to
     the document's modified state: this is behaviour pending a product

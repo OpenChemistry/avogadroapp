@@ -1354,6 +1354,19 @@ void MainWindow::markMoleculeDirty(unsigned int changes)
   if (!m_moleculeDirty) {
     m_moleculeDirty = true;
     updateWindowTitle();
+
+    // Not every change is an undo command, and undoing cannot revert one that
+    // is not. A command is on the stack by the time the event loop runs again;
+    // if the stack is still at the saved state then, forget that state so that
+    // undoing back to it does not mark the document clean.
+    Molecule* molecule = m_molecule;
+    QTimer::singleShot(0, molecule, [this, molecule]() {
+      if (!isModified(molecule))
+        return;
+      QUndoStack& stack = molecule->undoMolecule()->undoStack();
+      if (stack.isClean())
+        stack.resetClean();
+    });
   }
 }
 
@@ -1747,17 +1760,21 @@ bool MainWindow::backgroundWriterFinished()
   QPointer<QtGui::Molecule> writtenMolecule =
     dynamic_cast<QtGui::Molecule*>(m_threadedWriter->molecule());
   bool success = false;
+  bool savedState = false;
   QString errorMessage;
   if (!m_progressDialog->wasCanceled()) {
     if (m_threadedWriter->success()) {
       statusBar()->showMessage(
         tr("Saved file %1", "%1 = filename").arg(fileName));
       m_threadedWriter->molecule()->setData("fileName", fileName.toStdString());
+      // Edits made while the write ran are not in the file (see saveFileAs()).
+      savedState = writtenMolecule &&
+                   writtenMolecule->undoMolecule()->undoStack().isClean();
       // The written molecule is normally the active one, but may not be if the
       // user switched while the write ran.
-      if (writtenMolecule == m_molecule)
+      if (savedState && writtenMolecule == m_molecule)
         markMoleculeClean();
-      else if (writtenMolecule)
+      else if (savedState)
         writtenMolecule->setProperty(dirtyProperty, false);
       updateWindowTitle();
       m_recentFiles.prepend(fileName);
@@ -1786,9 +1803,13 @@ bool MainWindow::backgroundWriterFinished()
   // On successful save (or Save As) the autosave is obsolete. The next autosave
   // picks a new name, which follows the new file name.
   if (success) {
-    removeAutosave(writtenMolecule);
+    if (savedState)
+      removeAutosave(writtenMolecule);
     if (writtenMolecule)
       writtenMolecule->setProperty(recoveredProperty, QVariant());
+  } else if (isModified(writtenMolecule)) {
+    // Nothing was saved, so no state on the stack is known to match the file.
+    writtenMolecule->undoMolecule()->undoStack().resetClean();
   }
 
   // Report back to a script that is waiting on this export via RPC, the
@@ -3336,6 +3357,12 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
   connect(m_threadedWriter, &BackgroundFileFormat::finished, m_fileWriteThread,
           &QThread::quit);
 
+  // What is written now is the saved state that undo and redo return to. Marked
+  // before the write, so that an edit made while it runs counts as unsaved.
+  // Qt refuses to do so inside a macro, hence forgetting the old state first.
+  mol->undoMolecule()->undoStack().resetClean();
+  mol->undoMolecule()->undoStack().setClean();
+
   // Start the file operation
   m_progressDialog->show();
   if (async) {
@@ -3425,15 +3452,7 @@ void MainWindow::undoEdit()
     m_molecule->emitChanged(Molecule::Atoms | Molecule::Added);
     m_layerModel->updateRows();
     activeMoleculeEdited();
-
-    // if the undo stack is empty, mark m_moleculeDirty false
-    // (a recovered document has no saved state to return to: it stays dirty
-    // and keeps its autosave)
-    if (!m_molecule->undoMolecule()->undoStack().canUndo() &&
-        !m_molecule->property(recoveredProperty).toBool()) {
-      markMoleculeClean();
-      removeAutosave(m_molecule); // back to the saved state
-    }
+    markCleanIfSaved();
   }
 }
 
@@ -3444,11 +3463,26 @@ void MainWindow::redoEdit()
     m_molecule->emitChanged(Molecule::Atoms | Molecule::Added);
     m_layerModel->updateRows();
     activeMoleculeEdited();
-
-    // we should have at least one undo command on the stack
-    if (!m_molecule->undoMolecule()->undoStack().canUndo())
-      m_moleculeDirty = true;
+    markCleanIfSaved();
   }
+}
+
+void MainWindow::markCleanIfSaved()
+{
+  // Anywhere else on the stack, the changed() that undoEdit() and redoEdit()
+  // emit has already marked the document modified.
+  if (!m_molecule->undoMolecule()->undoStack().isClean())
+    return;
+  // A recovered document has no saved state to return to: it stays modified
+  // and keeps its autosave.
+  if (m_molecule->property(recoveredProperty).toBool())
+    return;
+  // Until a write finishes, its state is not saved yet.
+  if (m_fileWriteThread != nullptr)
+    return;
+
+  markMoleculeClean();
+  removeAutosave(m_molecule);
 }
 
 void MainWindow::activeMoleculeEdited()
