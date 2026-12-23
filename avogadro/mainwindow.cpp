@@ -2463,8 +2463,21 @@ void MainWindow::moleculeActivated(const QModelIndex& idx)
       setMolecule(mol);
 
     // The second column is the close button.
-    if (idx.column() == 1)
+    if (idx.column() == 1) {
+      if (isModified(mol)) {
+        // Show the molecule the question is about, then go back. The dialog
+        // runs an event loop, so either molecule may be gone afterwards.
+        QPointer<Molecule> closing(mol);
+        QPointer<Molecule> previous(m_molecule);
+        setMolecule(mol);
+        const bool mayClose = saveFileIfNeeded();
+        setMolecule(previous);
+        if (!mayClose)
+          return;
+        mol = closing;
+      }
       closeMolecule(mol);
+    }
   }
 }
 
