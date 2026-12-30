@@ -23,7 +23,7 @@ msgstr ""
 "Project-Id-Version: _avogadro-de\n"
 "Report-Msgid-Bugs-To: avogadro-devel@lists.sourceforge.net\n"
 "POT-Creation-Date: 2026-12-13 14:29+0000\n"
-"PO-Revision-Date: 2026-12-12 17:01+0000\n"
+"PO-Revision-Date: 2026-12-24 19:26+0000\n"
 "Last-Translator: Norwid Behrnd <nbehrnd@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/avogadro/"
 "avogadroapp/de/>\n"
@@ -131,7 +131,7 @@ msgstr "Absturzberichte den Avogadroentwicklern senden"
 
 #: mainwindow.cpp:300
 msgid "Missing 'index' parameter."
-msgstr ""
+msgstr "Fehlender 'index' Parameter."
 
 #: mainwindow.cpp:302
 msgid "'index' must be a whole number."
@@ -141,6 +141,8 @@ msgstr "'index' muss eine Ganzzahl sein."
 #, qt-format
 msgid "'index' %1 is out of range (%2 molecules are open)."
 msgstr ""
+"'index'%1 befindet sich außerhalb des erlaubten Bereiches (es sind %2 "
+"Moleküle geöffnet)."
 
 #: mainwindow.cpp:630
 msgid "Ready…"
@@ -201,7 +203,7 @@ msgstr "Chemische Markup-Sprache"
 
 #: mainwindow.cpp:1500 mainwindow.cpp:3112
 msgid "Chemical JSON"
-msgstr "Chemische JSON"
+msgstr "Chemisches JSON"
 
 #: mainwindow.cpp:1506
 msgid "Open chemical file"
@@ -471,13 +473,16 @@ msgstr "Molekül exportieren"
 
 #: mainwindow.cpp:3195
 msgid "Atoms on hidden layers will not be saved in this format."
-msgstr ""
+msgstr "Atome auf verdeckten Ebenen werden in diesem Format nicht gespeichert."
 
 #: mainwindow.cpp:3197
 msgid ""
 "Only Chemical JSON (.cjson) keeps hidden layers. Show the layers first to "
 "include their atoms, or save as Chemical JSON."
 msgstr ""
+"Nur chemisches JSON (.cjson) bewahrt auch verdeckte Ebenen. Entweder blende "
+"diese Ebenen ein, um deren Atome beim Speichern mit zu berücksichtigen, oder "
+"wähle zum chemisches JSON zum abspeichern aus."
 
 #: mainwindow.cpp:3327
 msgid "Saving File in Progress…"
@@ -561,7 +566,7 @@ msgstr "&Schließen"
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #: mainwindow.cpp:3651:94 rc.cpp:100
 msgid "&Save"
-msgstr "&Sichern"
+msgstr "&Speichern"
 
 #. i18n: file: mainwindow.ui:160
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)

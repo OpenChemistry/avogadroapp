@@ -7,13 +7,14 @@
 # Ashay <ashays185@gmail.com>, 2025.
 # Geoff Hutchison <geoff.hutchison@gmail.com>, 2025.
 # Andi Chandler <andibing@users.noreply.hosted.weblate.org>, 2026.
+# Stuart Swales <skswales@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: _avogadro-en_GB\n"
 "Report-Msgid-Bugs-To: avogadro-devel@lists.sourceforge.net\n"
 "POT-Creation-Date: 2026-12-13 14:29+0000\n"
-"PO-Revision-Date: 2026-11-09 13:51+0000\n"
-"Last-Translator: Andi Chandler <andibing@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-28 20:44+0000\n"
+"Last-Translator: Stuart Swales <skswales@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
 "avogadro/avogadroapp/en_GB/>\n"
 "Language: en_GB\n"
@@ -21,7 +22,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "X-Launchpad-Export-Date: 2018-04-13 16:02+0000\n"
 
 #: aboutdialog.cpp:26
@@ -385,7 +386,7 @@ msgstr "%1 Settings"
 
 #: mainwindow.cpp:2829 rpclistener.cpp:687
 msgid "There is no active 3D view to render."
-msgstr ""
+msgstr "There is no active 3-D view to render."
 
 #: mainwindow.cpp:2859
 msgid "PNG"
@@ -421,7 +422,7 @@ msgstr "Avogadro"
 #: mainwindow.cpp:2936
 #, qt-format
 msgid "Cannot render the image: %1"
-msgstr ""
+msgstr "Cannot render the image: %1"
 
 #: mainwindow.cpp:2961
 #, qt-format
@@ -454,13 +455,15 @@ msgstr "Export Molecule"
 
 #: mainwindow.cpp:3195
 msgid "Atoms on hidden layers will not be saved in this format."
-msgstr ""
+msgstr "Atoms on hidden layers will not be saved in this format."
 
 #: mainwindow.cpp:3197
 msgid ""
 "Only Chemical JSON (.cjson) keeps hidden layers. Show the layers first to "
 "include their atoms, or save as Chemical JSON."
 msgstr ""
+"Only Chemical JSON (.cjson) keeps hidden layers. Show the layers first to "
+"include their atoms, or save as Chemical JSON."
 
 #: mainwindow.cpp:3327
 msgid "Saving File in Progress…"
@@ -828,7 +831,7 @@ msgstr "Avogadro is shutting down."
 #: rpclistener.cpp:703
 #, qt-format
 msgid "%1 must be a whole number from %2 to %3."
-msgstr ""
+msgstr "%1 must be a whole number from %2 to %3."
 
 #: rpclistener.cpp:732
 #, qt-format
@@ -836,14 +839,16 @@ msgid ""
 "The %1 derived from the view's aspect ratio, %2, is outside the range 1 to "
 "%3."
 msgstr ""
+"The %1 derived from the view's aspect ratio, %2, is outside the range 1 to "
+"%3."
 
 #: rpclistener.cpp:734
 msgid "height"
-msgstr ""
+msgstr "height"
 
 #: rpclistener.cpp:734
 msgid "width"
-msgstr ""
+msgstr "width"
 
 #: rpclistener.cpp:766
 msgid "Could not render the current view."
