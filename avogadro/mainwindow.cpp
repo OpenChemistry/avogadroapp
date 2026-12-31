@@ -655,9 +655,9 @@ MainWindow::MainWindow(const QStringList& fileNames, bool disableSettings,
   QTimer::singleShot(10000, this, &MainWindow::settlePluginFormats);
 
   // The file(s) passed in may need a plugin's format, so they are opened when
-  // the formats have settled.
+  // the formats have settled, after any recovered autosaves.
   if (!fileNames.isEmpty()) {
-    m_queuedFiles = fileNames;
+    m_queuedFiles += fileNames;
   } else {
 #ifdef Q_OS_WIN
     qDebug() << " creating new molecule ";
@@ -2343,12 +2343,12 @@ void MainWindow::checkAutosaveRecovery()
     QMessageBox::Yes | QMessageBox::No);
 
   if (reply == QMessageBox::Yes) {
-    // Open them one after another through the queue: each read replaces the
-    // single in-flight reader state. backgroundReaderFinished() recognizes
-    // these as recovered autosaves and hands each one to its molecule.
+    // Only queue them: this runs before the window is set up, and a read that
+    // finishes goes on to files on the command line, which wait for the
+    // plugins' formats. backgroundReaderFinished() recognizes these as
+    // recovered autosaves and hands each one to its molecule.
     for (const QString& file : autosaveFiles)
       m_queuedFiles.append(autosaveDir.absoluteFilePath(file));
-    readQueuedFiles();
   }
 
   // Optionally, cleanup old autosaves
