@@ -204,6 +204,9 @@ class AvogadroApp:
         self.version = None
         self.args = []
         self.extra_args = []  # appended to the launch line (see start())
+        # Options after --rpc-name. A script that needs the user's real
+        # settings (registered plugins) removes --disable-settings here.
+        self.launch_args = list(LAUNCH_ARGS)
         self.tests = []  # node ids run since the last launch
         # Set when a call never returned although the process lives (a modal
         # dialog, a hang): the app cannot be trusted for the next test.
@@ -221,7 +224,7 @@ class AvogadroApp:
         if socket_path is not None and socket_path.exists():
             socket_path.unlink()
         self.log_path = self.log_dir / (self.name + ".log")
-        self.args = ["--rpc-name", self.name] + LAUNCH_ARGS + self.extra_args
+        self.args = ["--rpc-name", self.name] + self.launch_args + self.extra_args
         self.tests = []
         self.tainted = False
         with open(self.log_path, "wb") as log:
