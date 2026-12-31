@@ -98,8 +98,6 @@ void BackgroundFileFormat::read()
     if (!m_success)
       m_error = QString::fromStdString(m_format->error());
   }
-
-  emit finished();
 }
 
 void BackgroundFileFormat::setMoleculeToWrite(
@@ -113,7 +111,7 @@ void BackgroundFileFormat::write()
   m_success = false;
   m_error.clear();
 
-  if (!m_molecule)
+  if (!m_moleculeToWrite)
     m_error = tr("No molecule set in BackgroundFileFormat!");
 
   if (!m_format)
@@ -123,15 +121,12 @@ void BackgroundFileFormat::write()
     m_error = tr("No file name set in BackgroundFileFormat!");
 
   if (m_error.isEmpty()) {
-    const Core::Molecule& toWrite =
-      m_moleculeToWrite ? *m_moleculeToWrite : *m_molecule;
-    m_success = m_format->writeFile(m_fileName.toLocal8Bit().data(), toWrite);
+    m_success =
+      m_format->writeFile(m_fileName.toLocal8Bit().data(), *m_moleculeToWrite);
 
     if (!m_success)
       m_error = QString::fromStdString(m_format->error());
   }
-
-  emit finished();
 }
 
 } // namespace Avogadro

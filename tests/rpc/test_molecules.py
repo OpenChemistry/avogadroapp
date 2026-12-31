@@ -17,8 +17,7 @@ import pytest
 
 import harness
 from harness import RPCError
-from test_builtins import ETHANE, WATER, export_after_save
-from test_startup import read_pipe
+from test_builtins import ETHANE, WATER
 
 
 def coordinates(avo):
@@ -114,7 +113,7 @@ def test_launch_with_two_files_opens_both(launch, butane, molecules_dir):
     assert all(entry["atomCount"] > 0 for entry in molecules)
 
 
-@pytest.mark.skipif(os.name == "nt", reason="uses a named pipe")
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="needs a named pipe")
 @pytest.mark.parametrize("load_next", [False, True], ids=["close", "close-and-load"])
 @pytest.mark.parametrize("extension", ["xyz", "cjson"])
 def test_close_molecule_while_saving(avo, tmp_path, extension, load_next):
@@ -130,14 +129,14 @@ def test_close_molecule_while_saving(avo, tmp_path, extension, load_next):
     if load_next:
         avo.load(WATER)
 
-    saved = read_pipe(pipe)
+    saved = harness.read_pipe(pipe)
     if extension == "xyz":
         assert saved.split()[0] == "8" and len(saved.splitlines()) == 10
     else:
         assert len(json.loads(saved)["atoms"]["elements"]["number"]) == 8
 
     avo.load(ETHANE)
-    export_after_save(avo, tmp_path / "second.xyz")
+    avo.export_after_save(tmp_path / "second.xyz")
     assert str(pipe) not in [entry["fileName"] for entry in avo.molecules()]
 
 

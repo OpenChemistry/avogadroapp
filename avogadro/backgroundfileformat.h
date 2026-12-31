@@ -36,18 +36,14 @@ public:
   ~BackgroundFileFormat() override;
 
   /**
-   * The molecule instance to read/write.
-   * @{
+   * The molecule to read into.
    */
   void setMolecule(Core::Molecule* mol) { m_molecule = mol; }
-  Core::Molecule* molecule() const { return m_molecule; }
-  /**@}*/
 
   /**
-   * Write @a mol instead of molecule(), which stays the document the write
-   * is about. Takes ownership. Used to write a copy, which edits to the
-   * document cannot reach, and to leave hidden atoms out of a non-native
-   * export.
+   * The molecule to write. Takes ownership: it is a copy, which edits to the
+   * document (or closing it) cannot reach, without hidden atoms in a
+   * non-native export.
    */
   void setMoleculeToWrite(std::unique_ptr<Core::Molecule> mol);
 
@@ -74,22 +70,15 @@ public:
    */
   QString error() const { return m_error; }
 
-signals:
-
   /**
-   * Emitted when a call to read or write is called.
-   */
-  void finished();
-
-public slots:
-
-  /**
-   * Use the fileFormat() to read fileName() into molecule().
+   * Use the fileFormat() to read fileName() into the molecule set with
+   * setMolecule().
    */
   void read();
 
   /**
-   * Use the fileFormat() to write fileName() from molecule().
+   * Use the fileFormat() to write the molecule set with setMoleculeToWrite() to
+   * fileName().
    */
   void write();
 

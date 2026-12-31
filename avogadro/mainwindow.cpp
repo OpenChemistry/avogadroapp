@@ -230,15 +230,31 @@ bool isAutosaveFile(const QString& path)
          name.endsWith(autosaveBaseSuffix + QStringLiteral(".gz"));
 }
 
-// Clean up a background read or write once its thread's finished() signal has
-// arrived. The thread emits that just before it stops, so wait for it. The
-// worker is deleted here because deleteLater() would never run: its thread has
-// no event loop any more.
-void deleteFileThread(QThread* thread, BackgroundFileFormat* worker)
+// Clean up a background read or write, waiting for it if it is still running.
+// Does nothing if there is none.
+void deleteFileThread(QThread*& thread, BackgroundFileFormat*& worker)
 {
+  if (thread == nullptr)
+    return;
   thread->wait();
-  delete worker;
   thread->deleteLater();
+  thread = nullptr;
+  delete worker;
+  worker = nullptr;
+}
+
+QProgressDialog* newFileProgressDialog(QWidget* parent, const QString& title,
+                                       const QString& label)
+{
+  auto* dialog = new QProgressDialog(parent);
+  dialog->setRange(0, 0);
+  dialog->setValue(0);
+  dialog->setMinimumDuration(750);
+  dialog->setWindowTitle(title);
+  dialog->setLabelText(label);
+  /// @todo Add API to abort file ops
+  dialog->setCancelButton(nullptr);
+  return dialog;
 }
 
 // The chemical format is named by the extension underneath any compression
@@ -715,10 +731,8 @@ MainWindow::~MainWindow()
 
   // A file that is still being read or saved: let it finish, as the threads
   // must not be running when they are deleted with this window.
-  if (m_fileReadThread != nullptr)
-    deleteFileThread(m_fileReadThread, m_threadedReader);
-  if (m_fileWriteThread != nullptr)
-    deleteFileThread(m_fileWriteThread, m_threadedWriter);
+  deleteFileThread(m_fileReadThread, m_threadedReader);
+  deleteFileThread(m_fileWriteThread, m_threadedWriter);
 
 #ifdef _3DCONNEXION
   m_TDxController->disableController();
@@ -1213,8 +1227,7 @@ void MainWindow::dropEvent(QDropEvent* event)
         m_queuedFiles.append(fileName);
       }
     }
-    if (!m_queuedFiles.empty())
-      readQueuedFiles();
+    readQueuedFiles();
 
     event->acceptProposedAction();
   } else
@@ -1627,25 +1640,17 @@ bool MainWindow::openFile(const QString& fileName, Io::FileFormat* reader)
   }
 
   // Prepare the background thread to read in the selected file.
-  m_fileReadThread = new QThread(this);
   m_threadedReader = new BackgroundFileFormat(reader);
   m_fileReadMolecule = new Molecule(this);
   // make sure the filename is UTF-8 for serialization
   m_fileReadMolecule->setData("fileName", fileName.toStdString());
-  m_threadedReader->moveToThread(m_fileReadThread);
   m_threadedReader->setMolecule(m_fileReadMolecule);
   m_threadedReader->setFileName(fileName);
 
   // Setup a progress dialog in case file loading is slow
-  m_readProgressDialog = new QProgressDialog(this);
-  m_readProgressDialog->setRange(0, 0);
-  m_readProgressDialog->setValue(0);
-  m_readProgressDialog->setMinimumDuration(750);
-  m_readProgressDialog->setWindowTitle(tr("Reading File"));
-  m_readProgressDialog->setLabelText(
+  m_readProgressDialog = newFileProgressDialog(
+    this, tr("Reading File"),
     tr("Opening file '%1'\nwith '%2'").arg(fileName).arg(ident));
-  /// @todo Add API to abort file ops
-  m_readProgressDialog->setCancelButton(nullptr);
 
   // Some readers (e.g. Generic Output) only know which program wrote the file
   // after they start parsing it, so poll for a better identifier and refresh
@@ -1672,11 +1677,9 @@ bool MainWindow::openFile(const QString& fileName, Io::FileFormat* reader)
     });
   identifierTimer->start();
 
-  connect(m_fileReadThread, &QThread::started, m_threadedReader,
-          &BackgroundFileFormat::read);
-  // Direct, so that the thread stops even if this one no longer handles events.
-  connect(m_threadedReader, &BackgroundFileFormat::finished, m_fileReadThread,
-          &QThread::quit, Qt::DirectConnection);
+  m_fileReadThread =
+    QThread::create([worker = m_threadedReader] { worker->read(); });
+  m_fileReadThread->setParent(this);
   connect(m_fileReadThread, &QThread::finished, this,
           &MainWindow::backgroundReaderFinished);
 
@@ -1774,8 +1777,6 @@ void MainWindow::backgroundReaderFinished()
     delete m_fileReadMolecule;
   }
   deleteFileThread(m_fileReadThread, m_threadedReader);
-  m_fileReadThread = nullptr;
-  m_threadedReader = nullptr;
   m_fileReadMolecule = nullptr;
   m_readProgressDialog->hide();
   m_readProgressDialog->deleteLater();
@@ -1783,15 +1784,13 @@ void MainWindow::backgroundReaderFinished()
 
   reassignCustomElements();
 
-  if (!m_queuedFiles.empty())
-    readQueuedFiles();
+  readQueuedFiles();
 }
 
 bool MainWindow::backgroundWriterFinished()
 {
   QString fileName = m_threadedWriter->fileName();
-  // Null if the document was closed while the write ran. Do not use the
-  // writer's molecule() here: it would be dangling then.
+  // Null if the document was closed while the write ran.
   QPointer<QtGui::Molecule> writtenMolecule = m_moleculeBeingSaved;
   bool success = false;
   bool savedState = false;
@@ -1829,8 +1828,6 @@ bool MainWindow::backgroundWriterFinished()
     errorMessage = tr("The save was canceled.");
   }
   deleteFileThread(m_fileWriteThread, m_threadedWriter);
-  m_fileWriteThread = nullptr;
-  m_threadedWriter = nullptr;
   m_moleculeBeingSaved = nullptr;
   m_writeProgressDialog->deleteLater();
   m_writeProgressDialog = nullptr;
@@ -3366,7 +3363,6 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
   }
 
   // Initialize out writer.
-  m_fileWriteThread = new QThread(this);
   m_threadedWriter = new BackgroundFileFormat(writer);
 
   // get the camera modelView and projection to save it
@@ -3396,28 +3392,18 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
   SavedState::of(mol)->beginWrite();
 
   // Prepare the background thread to write the selected file.
-  m_threadedWriter->moveToThread(m_fileWriteThread);
-  m_threadedWriter->setMolecule(mol);
   m_moleculeBeingSaved = mol;
   m_threadedWriter->setFileName(fileName);
 
   // Setup a progress dialog in case file loading is slow
-  m_writeProgressDialog = new QProgressDialog(this);
-  m_writeProgressDialog->setRange(0, 0);
-  m_writeProgressDialog->setValue(0);
-  m_writeProgressDialog->setMinimumDuration(750);
-  m_writeProgressDialog->setWindowTitle(tr("Saving File in Progress…"));
-  m_writeProgressDialog->setLabelText(
+  m_writeProgressDialog = newFileProgressDialog(
+    this, tr("Saving File in Progress…"),
     tr("Saving file “%1”\nwith “%2”", "%1 = file name, %2 = format")
       .arg(fileName)
       .arg(ident));
-  /// @todo Add API to abort file ops
-  m_writeProgressDialog->setCancelButton(nullptr);
-  connect(m_fileWriteThread, &QThread::started, m_threadedWriter,
-          &BackgroundFileFormat::write);
-  // Direct, so that the thread stops even if this one no longer handles events.
-  connect(m_threadedWriter, &BackgroundFileFormat::finished, m_fileWriteThread,
-          &QThread::quit, Qt::DirectConnection);
+  m_fileWriteThread =
+    QThread::create([worker = m_threadedWriter] { worker->write(); });
+  m_fileWriteThread->setParent(this);
 
   // Start the file operation
   m_writeProgressDialog->show();
@@ -4436,22 +4422,12 @@ void MainWindow::readQueuedFiles()
 {
   // backgroundReaderFinished() calls this again when the current read is done.
   while (m_fileReadThread == nullptr && !m_queuedFiles.empty()) {
-    QString file = m_queuedFiles.takeFirst();
-    const FileFormat* format = QtGui::FileFormatDialog::findFileFormat(
-      this, tr("Select file format"), file, FileFormat::File | FileFormat::Read,
-      "Avogadro:");
-
-    if (!openFile(file, format ? format->newInstance() : nullptr)) {
-      if (dialogsSkipped()) {
-        qWarning("--skip-dialogs: skipped 'Cannot open file' dialog; "
-                 "Avogadro cannot open '%s'.",
-                 qPrintable(file));
-      } else {
-        QMessageBox::warning(this, tr("Cannot open file"),
-                             tr("Avogadro cannot open"
-                                " “%1”.")
-                               .arg(file));
-      }
+    const QString file = m_queuedFiles.takeFirst();
+    if (!openFile(file)) {
+      warnUser(Severity::Warning, tr("Cannot open file"),
+               tr("Avogadro cannot open"
+                  " “%1”.")
+                 .arg(file));
     }
   }
 }
