@@ -130,8 +130,7 @@ def read_expectations(plugin_dirs):
     for directory in plugin_dirs:
         toml = Path(directory) / "pyproject.toml"
         if not toml.is_file():
-            print("warning: no pyproject.toml in %s" % directory, file=sys.stderr)
-            continue
+            raise SystemExit("no pyproject.toml in %s" % directory)
         with open(toml, "rb") as handle:
             data = tomllib.load(handle)
         models = data.get("tool", {}).get("avogadro", {}).get("energy-models", [])
@@ -184,7 +183,8 @@ def load(session, cjson):
 
 
 def wait_until_offered(session, model):
-    """Plugins register in the background after RPC answers."""
+    """The app registers its plugins before RPC answers, so a model is normally
+    there at once; the wait is only a margin."""
     deadline = time.monotonic() + REGISTER_WAIT
     while True:
         load(session, WATER)
@@ -196,9 +196,9 @@ def wait_until_offered(session, model):
 
 
 def check_model(session, model, expect, crystal_cjson):
-    crystal_elements = set(json.loads(crystal_cjson)["atoms"]["elements"]["number"])
     """Run every check on one model in a freshly started app. Returns
     {check name: Outcome}."""
+    crystal_elements = set(json.loads(crystal_cjson)["atoms"]["elements"]["number"])
     results = {}
     run = {"method": model}
 
@@ -271,7 +271,14 @@ def check_model(session, model, expect, crystal_cjson):
     must = expect.get("unit-cell") if expect else None
     elements = expect.get("elements") if expect else None
     if elements and crystal_elements - elements:
-        results["crystal"] = Outcome(NA, "crystal has elements the model does not support")
+        if on_crystal:
+            results["crystal"] = Outcome(
+                FAIL, "offered for a crystal with elements not in support.elements"
+            )
+        else:
+            results["crystal"] = Outcome(
+                NA, "crystal has elements the model does not support"
+            )
     elif not on_crystal:
         if must:
             results["crystal"] = Outcome(
@@ -331,14 +338,15 @@ def discover_models(app_exe, log_dir, reproducer_dir):
     """Every model a plugin-enabled app lists for water, minus built-ins."""
     app = harness.AvogadroApp(app_exe, log_dir)
     app.launch_args = [a for a in app.launch_args if a != "--disable-settings"]
-    app.start()
-    session = harness.Session(app, "discover-models", reproducer_dir)
     try:
-        time.sleep(5)  # plugin registration finishes after RPC answers
-        load(session, WATER)
-        return [m for m in offered_ids(session) if m not in BUILTIN_MODELS]
+        app.start()  # the plugins are registered before RPC answers
+        session = harness.Session(app, "discover-models", reproducer_dir)
+        try:
+            load(session, WATER)
+            return [m for m in offered_ids(session) if m not in BUILTIN_MODELS]
+        finally:
+            session.close()
     finally:
-        session.close()
         app.stop()
 
 
@@ -353,6 +361,8 @@ def run_model(app_exe, model, expect, crystal_cjson, log_dir, reproducer_dir):
                                   call_timeout=400)
     except BaseException as exc:  # noqa: BLE001 (AppStartError, Failed)
         app.stop()
+        if isinstance(exc, KeyboardInterrupt):
+            raise
         return {"offered": Outcome(FAIL, "app did not start: %s" % exc)}
     try:
         return check_model(session, model, expect, crystal_cjson)
@@ -428,6 +438,9 @@ def main(argv=None):
     models = list(args.model)
     if args.plugin or args.plugin_dir:
         models += [m for m in expectations if m not in models]
+        if not models:
+            print("The given plugins have no energy models.", file=sys.stderr)
+            return 1
     if not models:
         models = discover_models(app_exe, log_dir, reproducer_dir)
         if not models:

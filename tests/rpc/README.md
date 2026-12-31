@@ -193,11 +193,13 @@ python tests/rpc/check_energy_plugins.py --app /path/to/Avogadro2.app \
     [--crystal FILE.cjson] [--json out.json]
 ```
 
-With no `--model` or `--plugin` it checks every model the app lists except
-the built-in force fields (`BUILTIN_MODELS`). `--plugin-dir` (a plugin package)
-or `--plugin` (a name in the user plugin directory) reads each
-`[[tool.avogadro.energy-models]]` `support.unit-cell` and `support.ions` keys
-and fails a model that is offered, or missing, against them; without it,
+With none of `--model`, `--plugin` or `--plugin-dir` it checks every model the
+app lists for water except the built-in force fields (`BUILTIN_MODELS`).
+`--plugin-dir` (a plugin package) or `--plugin` (a name in the user plugin
+directory) selects every model in that package's `pyproject.toml`, in addition
+to any `--model`. It also reads each `[[tool.avogadro.energy-models]]`
+`support.elements`, `support.unit-cell` and `support.ions` keys and fails a
+model that is offered, or missing, against them; without it,
 "periodic" and "charge-aware" are whatever the app offers. The exit status is
 0 only if every check passes.
 
