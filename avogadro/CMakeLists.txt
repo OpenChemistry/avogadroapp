@@ -57,6 +57,7 @@ set(avogadro_srcs
   preferencesdialog.cpp
   reducemotion.cpp
   renderingdialog.cpp
+  savedstate.cpp
   targetregistry.cpp
   tooltipfilter.cpp
   viewfactory.cpp

@@ -106,6 +106,12 @@ public slots:
   void markMoleculeClean();
 
   /**
+   * After an undo or redo: if that led back to the state last saved (or
+   * opened), mark the molecule as not modified and remove its autosave.
+   */
+  void markCleanIfSaved();
+
+  /**
    * Update the main window title.
    */
   void updateWindowTitle();

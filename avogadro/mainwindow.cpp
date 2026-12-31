@@ -13,6 +13,7 @@
 #include "menubuilder.h"
 #include "preferencesdialog.h"
 #include "renderingdialog.h"
+#include "savedstate.h"
 #include "targetregistry.h"
 #include "tdxcontroller.h"
 #include "tooltipfilter.h"
@@ -199,6 +200,22 @@ QString partialAutosaveName(const QString& autosaveName)
     return QStringLiteral("partial-") + autosaveName;
   return autosaveName.left(pos) + QStringLiteral("_autosave-partial.") +
          autosaveName.mid(pos + 10);
+}
+
+// Whether a failed write to fileName may have damaged the molecule's own file.
+// Opening a file for writing already empties it, so only a write to another
+// file, or to one that cannot be opened, is known to be harmless.
+bool mayHaveChangedFile(const QtGui::Molecule& molecule,
+                        const QString& fileName)
+{
+  const QString own =
+    QString::fromStdString(molecule.data("fileName").toString());
+  if (own.isEmpty())
+    return false;
+  const QFileInfo target(fileName);
+  if (QFileInfo(own) != target)
+    return false;
+  return !target.exists() || target.isWritable();
 }
 
 // True if the file is an autosave, i.e. in the autosave directory with an
@@ -1294,7 +1311,10 @@ void MainWindow::setMolecule(Molecule* mol)
             &MainWindow::activeMoleculeEdited, Qt::UniqueConnection);
   }
 
+  // Plugins that take up the molecule may report changes. Those are no edits.
+  SavedState::of(m_molecule)->setIgnoreChanges(true);
   emit moleculeChanged(m_molecule);
+  SavedState::of(m_molecule)->setIgnoreChanges(false);
   m_moleculeDirty = m_molecule->property(dirtyProperty).toBool();
   updateWindowTitle();
   m_moleculeModel->setActiveMolecule(m_molecule);
@@ -1734,17 +1754,21 @@ bool MainWindow::backgroundWriterFinished()
   QPointer<QtGui::Molecule> writtenMolecule =
     dynamic_cast<QtGui::Molecule*>(m_threadedWriter->molecule());
   bool success = false;
+  bool savedState = false;
   QString errorMessage;
   if (!m_progressDialog->wasCanceled()) {
     if (m_threadedWriter->success()) {
       statusBar()->showMessage(
         tr("Saved file %1", "%1 = filename").arg(fileName));
       m_threadedWriter->molecule()->setData("fileName", fileName.toStdString());
+      // Edits made while the write ran are not in the file (see saveFileAs()).
+      savedState =
+        writtenMolecule && SavedState::of(writtenMolecule)->writeSucceeded();
       // The written molecule is normally the active one, but may not be if the
       // user switched while the write ran.
-      if (writtenMolecule == m_molecule)
+      if (savedState && writtenMolecule == m_molecule)
         markMoleculeClean();
-      else if (writtenMolecule)
+      else if (savedState)
         writtenMolecule->setProperty(dirtyProperty, false);
       updateWindowTitle();
       m_recentFiles.prepend(fileName);
@@ -1765,6 +1789,7 @@ bool MainWindow::backgroundWriterFinished()
   }
   m_fileWriteThread->deleteLater();
   m_fileWriteThread = nullptr;
+  m_threadedWriter->setMoleculeToWrite(nullptr); // free the copy now
   m_threadedWriter->deleteLater();
   m_threadedWriter = nullptr;
   m_progressDialog->deleteLater();
@@ -1773,9 +1798,13 @@ bool MainWindow::backgroundWriterFinished()
   // On successful save (or Save As) the autosave is obsolete. The next autosave
   // picks a new name, which follows the new file name.
   if (success) {
-    removeAutosave(writtenMolecule);
+    if (savedState)
+      removeAutosave(writtenMolecule);
     if (writtenMolecule)
       writtenMolecule->setProperty(recoveredProperty, QVariant());
+  } else if (writtenMolecule &&
+             mayHaveChangedFile(*writtenMolecule, fileName)) {
+    SavedState::of(writtenMolecule)->forget();
   }
 
   // Report back to a script that is waiting on this export via RPC, the
@@ -3310,9 +3339,15 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
     mol->setData("projection", projection);
   }
 
+  // Write a copy, so that an edit made while the write runs is not in the file.
+  // The copy shares its data with the molecule until either one changes.
   // Hidden atoms only go to the native format, which stores the layers.
   if (!isNativeFormat(ident.toStdString()) && hasHiddenAtoms(*mol))
     m_threadedWriter->setMoleculeToWrite(copyWithoutHiddenAtoms(*mol));
+  else
+    m_threadedWriter->setMoleculeToWrite(
+      std::make_unique<Core::Molecule>(*mol));
+  SavedState::of(mol)->beginWrite();
 
   // Prepare the background thread to write the selected file.
   m_threadedWriter->moveToThread(m_fileWriteThread);
@@ -3421,34 +3456,44 @@ void MainWindow::setDisabledDisplayTypes(QStringList displayTypes)
 void MainWindow::undoEdit()
 {
   if (m_molecule) {
+    SavedState::of(m_molecule)->settle();
     m_molecule->undoMolecule()->undoStack().undo();
     m_molecule->emitChanged(Molecule::Atoms | Molecule::Added);
     m_layerModel->updateRows();
     activeMoleculeEdited();
-
-    // if the undo stack is empty, mark m_moleculeDirty false
-    // (a recovered document has no saved state to return to: it stays dirty
-    // and keeps its autosave)
-    if (!m_molecule->undoMolecule()->undoStack().canUndo() &&
-        !m_molecule->property(recoveredProperty).toBool()) {
-      markMoleculeClean();
-      removeAutosave(m_molecule); // back to the saved state
-    }
+    markCleanIfSaved();
   }
 }
 
 void MainWindow::redoEdit()
 {
   if (m_molecule) {
+    SavedState::of(m_molecule)->settle();
     m_molecule->undoMolecule()->undoStack().redo();
     m_molecule->emitChanged(Molecule::Atoms | Molecule::Added);
     m_layerModel->updateRows();
     activeMoleculeEdited();
-
-    // we should have at least one undo command on the stack
-    if (!m_molecule->undoMolecule()->undoStack().canUndo())
-      m_moleculeDirty = true;
+    markCleanIfSaved();
   }
+}
+
+void MainWindow::markCleanIfSaved()
+{
+  // Anywhere else on the stack, the changed() that undoEdit() and redoEdit()
+  // emit has already marked the document modified.
+  if (!SavedState::of(m_molecule)->isCurrent())
+    return;
+  // A recovered document has no saved state to return to: it stays modified
+  // and keeps its autosave.
+  if (m_molecule->property(recoveredProperty).toBool())
+    return;
+  // The file is being replaced: whether it still matches is not known until
+  // the write finishes.
+  if (m_fileWriteThread != nullptr)
+    return;
+
+  markMoleculeClean();
+  removeAutosave(m_molecule);
 }
 
 void MainWindow::activeMoleculeEdited()
