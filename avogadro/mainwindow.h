@@ -792,6 +792,8 @@ private:
   BackgroundFileFormat* m_threadedWriter;
   // The document that m_threadedWriter saves; null once it has been closed.
   QPointer<QtGui::Molecule> m_moleculeBeingSaved;
+  // The window was asked to close during a save; it does when the save ends.
+  bool m_closeAfterSave = false;
   // One each, as a file can be opened while another is being saved.
   QProgressDialog* m_readProgressDialog;
   QProgressDialog* m_writeProgressDialog;

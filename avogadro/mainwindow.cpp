@@ -713,6 +713,13 @@ MainWindow::~MainWindow()
   // plugins parented to them, are deleted later by QWidget::~QWidget.
   disconnectCommandSignals();
 
+  // A file that is still being read or saved: let it finish, as the threads
+  // must not be running when they are deleted with this window.
+  if (m_fileReadThread != nullptr)
+    deleteFileThread(m_fileReadThread, m_threadedReader);
+  if (m_fileWriteThread != nullptr)
+    deleteFileThread(m_fileWriteThread, m_threadedWriter);
+
 #ifdef _3DCONNEXION
   m_TDxController->disableController();
 #endif
@@ -1139,6 +1146,14 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event)
 
 void MainWindow::closeEvent(QCloseEvent* e)
 {
+  // Wait for a running save: it decides whether there are unsaved changes, and
+  // it may fail. backgroundWriterFinished() closes the window.
+  if (m_fileWriteThread != nullptr) {
+    m_closeAfterSave = true;
+    e->ignore();
+    return;
+  }
+
   writeSettings();
   if (!saveFileIfNeeded()) {
     e->ignore();
@@ -1659,8 +1674,9 @@ bool MainWindow::openFile(const QString& fileName, Io::FileFormat* reader)
 
   connect(m_fileReadThread, &QThread::started, m_threadedReader,
           &BackgroundFileFormat::read);
+  // Direct, so that the thread stops even if this one no longer handles events.
   connect(m_threadedReader, &BackgroundFileFormat::finished, m_fileReadThread,
-          &QThread::quit);
+          &QThread::quit, Qt::DirectConnection);
   connect(m_fileReadThread, &QThread::finished, this,
           &MainWindow::backgroundReaderFinished);
 
@@ -1839,6 +1855,11 @@ bool MainWindow::backgroundWriterFinished()
     QVariantMap result;
     result["fileName"] = fileName;
     emit commandCompleted(token, success, errorMessage, result);
+  }
+
+  if (m_closeAfterSave) {
+    m_closeAfterSave = false;
+    QTimer::singleShot(0, this, &QWidget::close);
   }
 
   return success;
@@ -3394,8 +3415,9 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
   m_writeProgressDialog->setCancelButton(nullptr);
   connect(m_fileWriteThread, &QThread::started, m_threadedWriter,
           &BackgroundFileFormat::write);
+  // Direct, so that the thread stops even if this one no longer handles events.
   connect(m_threadedWriter, &BackgroundFileFormat::finished, m_fileWriteThread,
-          &QThread::quit);
+          &QThread::quit, Qt::DirectConnection);
 
   // Start the file operation
   m_writeProgressDialog->show();
@@ -3405,10 +3427,12 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
     m_fileWriteThread->start();
     return true;
   } else {
-    QTimer::singleShot(0, m_fileWriteThread, SLOT(start()));
     QEventLoop loop;
     connect(m_fileWriteThread, &QThread::finished, &loop, &QEventLoop::quit);
+    m_fileWriteThread->start();
     loop.exec();
+    // Quitting the application ends the loop early.
+    m_fileWriteThread->wait();
     return backgroundWriterFinished();
   }
 }
