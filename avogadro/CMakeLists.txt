@@ -52,7 +52,9 @@ set(avogadro_srcs
   exportcopy.cpp
   mainwindow.cpp
   highlightoverlay.cpp
+  i18n.cpp
   menubuilder.cpp
+  preferencesdialog.cpp
   reducemotion.cpp
   renderingdialog.cpp
   targetregistry.cpp
@@ -69,6 +71,7 @@ endif()
 qt_wrap_ui(ui_srcs
   aboutdialog.ui
   mainwindow.ui
+  preferencesdialog.ui
   renderingdialog.ui
 )
 
