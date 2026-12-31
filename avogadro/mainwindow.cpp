@@ -657,7 +657,8 @@ MainWindow::MainWindow(const QStringList& fileNames, bool disableSettings,
   // The file(s) passed in may need a plugin's format, so they are opened when
   // the formats have settled, after any recovered autosaves.
   if (!fileNames.isEmpty()) {
-    m_queuedFiles += fileNames;
+    for (const QString& file : fileNames)
+      m_queuedFiles.push_back({ file, nullptr });
   } else {
 #ifdef Q_OS_WIN
     qDebug() << " creating new molecule ";
@@ -937,11 +938,13 @@ void MainWindow::setupExtensionDocks()
 
 void MainWindow::closeActiveMolecule()
 {
+  // Another molecule may become the active one while this one is saved.
+  QPointer<Molecule> closing(m_molecule);
   if (!saveFileIfNeeded()) {
     return;
   }
 
-  closeMolecule(m_molecule);
+  closeMolecule(closing);
 }
 
 void MainWindow::closeMolecule(Molecule* molecule)
@@ -1169,13 +1172,14 @@ void MainWindow::closeEvent(QCloseEvent* e)
   }
 
   writeSettings();
+  QPointer<Molecule> closing(m_molecule);
   if (!saveFileIfNeeded()) {
     e->ignore();
     return;
   }
   // Quitting: the active document was saved or discarded (or was clean).
   // Other open documents keep their autosaves for recovery.
-  removeAutosave(m_molecule);
+  removeAutosave(closing);
   QMainWindow::closeEvent(e);
 }
 
@@ -1224,7 +1228,7 @@ void MainWindow::dropEvent(QDropEvent* event)
 
         // add these to m_queuedFiles
         // so we can read them later
-        m_queuedFiles.append(fileName);
+        m_queuedFiles.push_back({ fileName, nullptr });
       }
     }
     readQueuedFiles();
@@ -1436,9 +1440,12 @@ void MainWindow::refreshDisplayTypes()
     m_layerTreeView->setFocus();
 }
 
-void MainWindow::markMoleculeClean()
+void MainWindow::markMoleculeClean(Molecule* molecule)
 {
-  if (m_moleculeDirty) {
+  // Dirty state travels with a molecule while it is not the active one.
+  if (molecule != m_molecule) {
+    molecule->setProperty(dirtyProperty, false);
+  } else if (m_moleculeDirty) {
     m_moleculeDirty = false;
     updateWindowTitle();
   }
@@ -1618,8 +1625,8 @@ bool MainWindow::openFile(const QString& fileName, Io::FileFormat* reader)
   // Only one read can be in flight, so this file waits its turn.
   // backgroundReaderFinished() opens the queued files.
   if (m_fileReadThread != nullptr) {
-    delete reader;
-    m_queuedFiles.append(fileName);
+    m_queuedFiles.push_back(
+      { fileName, std::unique_ptr<Io::FileFormat>(reader) });
     return true;
   }
 
@@ -1804,12 +1811,8 @@ bool MainWindow::backgroundWriterFinished()
       // Edits made while the write ran are not in the file (see saveFileAs()).
       savedState =
         writtenMolecule && SavedState::of(writtenMolecule)->writeSucceeded();
-      // The written molecule is normally the active one, but may not be if the
-      // user switched while the write ran.
-      if (savedState && writtenMolecule == m_molecule)
-        markMoleculeClean();
-      else if (savedState)
-        writtenMolecule->setProperty(dirtyProperty, false);
+      if (savedState)
+        markMoleculeClean(writtenMolecule);
       updateWindowTitle();
       m_recentFiles.prepend(fileName);
       updateRecentFiles();
@@ -1839,9 +1842,13 @@ bool MainWindow::backgroundWriterFinished()
       removeAutosave(writtenMolecule);
     if (writtenMolecule)
       writtenMolecule->setProperty(recoveredProperty, QVariant());
-  } else if (writtenMolecule &&
-             mayHaveChangedFile(*writtenMolecule, fileName)) {
-    SavedState::of(writtenMolecule)->forget();
+  } else if (writtenMolecule) {
+    SavedState* state = SavedState::of(writtenMolecule);
+    state->settle();
+    if (mayHaveChangedFile(*writtenMolecule, fileName))
+      state->forget();
+    // An undo during the write may have led back to the saved state.
+    markCleanIfSaved(writtenMolecule);
   }
 
   // Report back to a script that is waiting on this export via RPC, the
@@ -2348,7 +2355,7 @@ void MainWindow::checkAutosaveRecovery()
     // plugins' formats. backgroundReaderFinished() recognizes these as
     // recovered autosaves and hands each one to its molecule.
     for (const QString& file : autosaveFiles)
-      m_queuedFiles.append(autosaveDir.absoluteFilePath(file));
+      m_queuedFiles.push_back({ autosaveDir.absoluteFilePath(file), nullptr });
   }
 
   // Optionally, cleanup old autosaves
@@ -3497,7 +3504,7 @@ void MainWindow::undoEdit()
     m_molecule->emitChanged(Molecule::Atoms | Molecule::Added);
     m_layerModel->updateRows();
     activeMoleculeEdited();
-    markCleanIfSaved();
+    markCleanIfSaved(m_molecule);
   }
 }
 
@@ -3509,27 +3516,27 @@ void MainWindow::redoEdit()
     m_molecule->emitChanged(Molecule::Atoms | Molecule::Added);
     m_layerModel->updateRows();
     activeMoleculeEdited();
-    markCleanIfSaved();
+    markCleanIfSaved(m_molecule);
   }
 }
 
-void MainWindow::markCleanIfSaved()
+void MainWindow::markCleanIfSaved(Molecule* molecule)
 {
   // Anywhere else on the stack, the changed() that undoEdit() and redoEdit()
   // emit has already marked the document modified.
-  if (!SavedState::of(m_molecule)->isCurrent())
+  if (!SavedState::of(molecule)->isCurrent())
     return;
   // A recovered document has no saved state to return to: it stays modified
   // and keeps its autosave.
-  if (m_molecule->property(recoveredProperty).toBool())
+  if (molecule->property(recoveredProperty).toBool())
     return;
   // The file is being replaced: whether it still matches is not known until
   // the write finishes.
-  if (m_fileWriteThread != nullptr)
+  if (molecule == m_moleculeBeingSaved)
     return;
 
-  markMoleculeClean();
-  removeAutosave(m_molecule);
+  markMoleculeClean(molecule);
+  removeAutosave(molecule);
 }
 
 void MainWindow::activeMoleculeEdited()
@@ -4167,14 +4174,23 @@ bool MainWindow::saveFileIfNeeded()
     int response = msgBox.exec();
 
     switch (static_cast<QMessageBox::StandardButton>(response)) {
-      case QMessageBox::Save:
+      case QMessageBox::Save: {
         // Synchronous save -- needed so that we don't lose changes if the
         // writer
         // fails:
-        return saveFile(/*async=*/false);
+        QPointer<Molecule> saved(m_molecule);
+        if (!saveFile(/*async=*/false))
+          return false;
+        // An edit made while the write ran is not in the file: ask again.
+        if (isModified(saved)) {
+          setMolecule(saved);
+          return saveFileIfNeeded();
+        }
+        return true;
+      }
       case QMessageBox::Discard:
         removeAutosave(m_molecule);
-        markMoleculeClean();
+        markMoleculeClean(m_molecule);
         return true;
       default:
       case QMessageBox::Cancel:
@@ -4422,12 +4438,13 @@ void MainWindow::readQueuedFiles()
 {
   // backgroundReaderFinished() calls this again when the current read is done.
   while (m_fileReadThread == nullptr && !m_queuedFiles.empty()) {
-    const QString file = m_queuedFiles.takeFirst();
-    if (!openFile(file)) {
+    QueuedFile file = std::move(m_queuedFiles.front());
+    m_queuedFiles.pop_front();
+    if (!openFile(file.fileName, file.reader.release())) {
       warnUser(Severity::Warning, tr("Cannot open file"),
                tr("Avogadro cannot open"
                   " “%1”.")
-                 .arg(file));
+                 .arg(file.fileName));
     }
   }
 }

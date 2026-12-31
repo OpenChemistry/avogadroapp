@@ -15,6 +15,8 @@
 #include <QtCore/QVariantMap>
 #include <QtWidgets/QMainWindow>
 
+#include <deque>
+#include <memory>
 #include <vector>
 
 #ifdef QTTESTING
@@ -102,15 +104,15 @@ public slots:
   void markMoleculeDirty(unsigned int changes = ~0u);
 
   /**
-   * Update internal state to reflect that the molecule is not modified.
+   * Update internal state to reflect that @a molecule is not modified.
    */
-  void markMoleculeClean();
+  void markMoleculeClean(QtGui::Molecule* molecule);
 
   /**
-   * After an undo or redo: if that led back to the state last saved (or
-   * opened), mark the molecule as not modified and remove its autosave.
+   * If @a molecule is in the state last saved (or opened), for example after an
+   * undo, mark it as not modified and remove its autosave.
    */
-  void markCleanIfSaved();
+  void markCleanIfSaved(QtGui::Molecule* molecule);
 
   /**
    * Update the main window title.
@@ -768,7 +770,13 @@ private:
   QtGui::MoleculeModel* m_moleculeModel;
   QtGui::LayerModel* m_layerModel;
   QtGui::ScenePlugin* m_activeScenePlugin;
-  QStringList m_queuedFiles;
+  // The files waiting to be opened, with the reader if one was chosen.
+  struct QueuedFile
+  {
+    QString fileName;
+    std::unique_ptr<Io::FileFormat> reader;
+  };
+  std::deque<QueuedFile> m_queuedFiles;
   bool m_pluginFormatsSettled = false;
   QTimer* m_autosaveTimer = nullptr; // for the autosave timer
   // Skip autosave recovery and writing autosaves entirely, so that a

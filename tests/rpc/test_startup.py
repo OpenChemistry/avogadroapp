@@ -2,7 +2,6 @@
 files on the command line must open however long the plugins take."""
 
 import os
-import threading
 
 import pytest
 
@@ -79,8 +78,10 @@ def test_open_file_while_saving(launch, fake_obabel, butane, tmp_path, blank):
     app.call("newMolecule")
     if not blank:
         app.data("addAtom", {"element": 6, "position": [0.0, 0.0, 0.0]})
-    threading.Timer(0.5, settle.touch).start()  # once the export is waiting
-    app.call("exportFile", {"fileName": str(pipe)})
+    # Not a waited export: that would hold up the calls below until it ends.
+    export_reply = app.start_export(pipe, wait=False)
+    settle.touch()
+    assert export_reply()["result"] is True
     app.wait_for(lambda m: any(e["formula"] == "C4H10" for e in m), "butane to open")
     # The document being saved is still open, even an untouched blank one.
     assert len(app.molecules()) == 2
