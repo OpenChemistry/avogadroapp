@@ -17,7 +17,8 @@ import pytest
 
 import harness
 from harness import RPCError
-from test_builtins import ETHANE, WATER
+from test_builtins import ETHANE, WATER, export_after_save
+from test_startup import read_pipe
 
 
 def coordinates(avo):
@@ -111,6 +112,33 @@ def test_launch_with_two_files_opens_both(launch, butane, molecules_dir):
     molecules = avo.wait_for(lambda m: len(m) >= 2, "both files to open")
     assert sorted(entry["formula"] for entry in molecules) == ["C10H22", "C4H10"]
     assert all(entry["atomCount"] > 0 for entry in molecules)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="uses a named pipe")
+@pytest.mark.parametrize("load_next", [False, True], ids=["close", "close-and-load"])
+@pytest.mark.parametrize("extension", ["xyz", "cjson"])
+def test_close_molecule_while_saving(avo, tmp_path, extension, load_next):
+    """Closing the document that is being saved neither crashes, cuts the file
+    short, nor makes the save count for another document (one loaded next may
+    get the closed one's address). The save writes to a named pipe, so it lasts
+    until the test reads the pipe."""
+    avo.load(ETHANE)
+    pipe = tmp_path / ("saved." + extension)
+    os.mkfifo(pipe)
+    avo.call("exportFile", {"fileName": str(pipe)})
+    avo.call("closeMolecule", {"discard": True}, wait=True)
+    if load_next:
+        avo.load(WATER)
+
+    saved = read_pipe(pipe)
+    if extension == "xyz":
+        assert saved.split()[0] == "8" and len(saved.splitlines()) == 10
+    else:
+        assert len(json.loads(saved)["atoms"]["elements"]["number"]) == 8
+
+    avo.load(ETHANE)
+    export_after_save(avo, tmp_path / "second.xyz")
+    assert str(pipe) not in [entry["fileName"] for entry in avo.molecules()]
 
 
 # -- undo and redo -------------------------------------------------------------

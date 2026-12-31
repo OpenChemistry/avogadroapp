@@ -1364,11 +1364,9 @@ void MainWindow::setOpenedMolecule(Molecule* mol)
   // file takes its place, unless a save is still using it. The dirty state is
   // read before setMolecule() swaps it for the new molecule's.
   Molecule* previous = m_molecule;
-  const bool beingSaved =
-    m_threadedWriter != nullptr && m_threadedWriter->molecule() == previous;
   const bool replacePrevious = previous != nullptr && previous != mol &&
                                previous->atomCount() == 0 && !m_moleculeDirty &&
-                               !beingSaved;
+                               previous != m_moleculeBeingSaved;
 
   setMolecule(mol);
 
@@ -1776,10 +1774,9 @@ void MainWindow::backgroundReaderFinished()
 bool MainWindow::backgroundWriterFinished()
 {
   QString fileName = m_threadedWriter->fileName();
-  // The writer is always handed a QtGui::Molecule (see
-  // saveFile()/saveFileAs()).
-  QPointer<QtGui::Molecule> writtenMolecule =
-    dynamic_cast<QtGui::Molecule*>(m_threadedWriter->molecule());
+  // Null if the document was closed while the write ran. Do not use the
+  // writer's molecule() here: it would be dangling then.
+  QPointer<QtGui::Molecule> writtenMolecule = m_moleculeBeingSaved;
   bool success = false;
   bool savedState = false;
   QString errorMessage;
@@ -1787,7 +1784,8 @@ bool MainWindow::backgroundWriterFinished()
     if (m_threadedWriter->success()) {
       statusBar()->showMessage(
         tr("Saved file %1", "%1 = filename").arg(fileName));
-      m_threadedWriter->molecule()->setData("fileName", fileName.toStdString());
+      if (writtenMolecule)
+        writtenMolecule->setData("fileName", fileName.toStdString());
       // Edits made while the write ran are not in the file (see saveFileAs()).
       savedState =
         writtenMolecule && SavedState::of(writtenMolecule)->writeSucceeded();
@@ -1817,6 +1815,7 @@ bool MainWindow::backgroundWriterFinished()
   deleteFileThread(m_fileWriteThread, m_threadedWriter);
   m_fileWriteThread = nullptr;
   m_threadedWriter = nullptr;
+  m_moleculeBeingSaved = nullptr;
   m_writeProgressDialog->deleteLater();
   m_writeProgressDialog = nullptr;
 
@@ -3364,8 +3363,9 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
     mol->setData("projection", projection);
   }
 
-  // Write a copy, so that an edit made while the write runs is not in the file.
-  // The copy shares its data with the molecule until either one changes.
+  // Write a copy, so that an edit made while the write runs is not in the file,
+  // and closing the document does not affect it. The copy shares its data with
+  // the molecule until either one changes.
   // Hidden atoms only go to the native format, which stores the layers.
   if (!isNativeFormat(ident.toStdString()) && hasHiddenAtoms(*mol))
     m_threadedWriter->setMoleculeToWrite(copyWithoutHiddenAtoms(*mol));
@@ -3377,6 +3377,7 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
   // Prepare the background thread to write the selected file.
   m_threadedWriter->moveToThread(m_fileWriteThread);
   m_threadedWriter->setMolecule(mol);
+  m_moleculeBeingSaved = mol;
   m_threadedWriter->setFileName(fileName);
 
   // Setup a progress dialog in case file loading is slow

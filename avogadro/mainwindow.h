@@ -10,6 +10,7 @@
 
 #include <QtCore/QHash>
 #include <QtCore/QList>
+#include <QtCore/QPointer>
 #include <QtCore/QStringList>
 #include <QtCore/QVariantMap>
 #include <QtWidgets/QMainWindow>
@@ -789,6 +790,8 @@ private:
   QThread* m_fileWriteThread;
   BackgroundFileFormat* m_threadedReader;
   BackgroundFileFormat* m_threadedWriter;
+  // The document that m_threadedWriter saves; null once it has been closed.
+  QPointer<QtGui::Molecule> m_moleculeBeingSaved;
   // One each, as a file can be opened while another is being saved.
   QProgressDialog* m_readProgressDialog;
   QProgressDialog* m_writeProgressDialog;
