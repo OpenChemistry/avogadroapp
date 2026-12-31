@@ -426,6 +426,39 @@ class Session:
                 )
             time.sleep(POLL_INTERVAL)
 
+    def start_export(self, path, wait=True):
+        """Request an export and return once Avogadro has it, whether it is
+        running or held until the file formats settle. The returned function
+        waits for the reply (with `wait`, for the export to end) and returns
+        it. The export has a connection of its own, so the test can make other
+        calls meanwhile. Only a held export may leave out `wait`."""
+        params = {"fileName": str(path)}
+        self.steps.append({"method": "exportFile", "params": params, "wait": wait})
+        params = {**params, "wait": wait}
+        request = {"jsonrpc": "2.0", "id": 0, "method": "exportFile", "params": params}
+        client = connect(self.app.name, timeout=WAIT_TIMEOUT)
+        client._write(json.dumps(request).encode("utf-8"))
+        # Requests on a connection are taken in order, and a ping is never held.
+        assert client.ping(), "the export was answered early, or Avogadro is not answering"
+
+        def finish():
+            with client:
+                return client._read()
+
+        return finish
+
+    def export_after_save(self, path):
+        """Export to `path` as soon as the save that is still running ends;
+        until then Avogadro refuses to start another."""
+        deadline = time.monotonic() + WAIT_TIMEOUT
+        while True:
+            try:
+                return self.call("exportFile", {"fileName": str(path)}, wait=True, timeout=15)
+            except RPCError as error:
+                if "Could not start" not in error.message or time.monotonic() > deadline:
+                    raise
+            time.sleep(POLL_INTERVAL)
+
     def data(self, method, params=None, timeout=None):
         """Run a waited command and return its data dict."""
         reply = self.call(method, params, wait=True, timeout=timeout)
@@ -562,6 +595,29 @@ class Session:
 # Small helpers shared by the tests
 # --------------------------------------------------------------------------
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+
+
+def read_pipe(path, timeout=10.0):
+    """Everything the application writes to the named pipe at `path`. Never
+    blocks for good, even if the writer is gone."""
+    data = b""
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+    try:
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                chunk = os.read(fd, 65536)
+            except BlockingIOError:
+                chunk = b""
+            else:
+                if not chunk and data:
+                    break  # the writer closed its end
+            data += chunk
+            if not chunk:
+                time.sleep(POLL_INTERVAL)
+    finally:
+        os.close(fd)
+    return data.decode()
 
 
 def png_size(data):

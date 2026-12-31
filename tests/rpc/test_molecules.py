@@ -8,6 +8,7 @@ application reports.
 import json
 import math
 import os
+import random
 import signal
 import subprocess
 import sys
@@ -111,6 +112,29 @@ def test_launch_with_two_files_opens_both(launch, butane, molecules_dir):
     molecules = avo.wait_for(lambda m: len(m) >= 2, "both files to open")
     assert sorted(entry["formula"] for entry in molecules) == ["C10H22", "C4H10"]
     assert all(entry["atomCount"] > 0 for entry in molecules)
+
+
+@pytest.mark.parametrize("load_next", [False, True], ids=["close", "close-and-load"])
+@pytest.mark.parametrize("extension", ["xyz", "cjson"])
+def test_close_molecule_while_saving(avo, make_pipe, extension, load_next):
+    """Closing the document that is being saved neither crashes, cuts the file
+    short, nor makes the save count for another document (one loaded next may
+    get the closed one's address)."""
+    avo.load(ETHANE)
+    pipe = make_pipe("saved." + extension)
+    finish_export = avo.start_export(pipe)
+    avo.call("closeMolecule", {"discard": True}, wait=True)
+    if load_next:
+        avo.load(WATER)
+
+    saved = harness.read_pipe(pipe)
+    if extension == "xyz":
+        assert saved.split()[0] == "8" and len(saved.splitlines()) == 10
+    else:
+        assert len(json.loads(saved)["atoms"]["elements"]["number"]) == 8
+
+    assert "result" in finish_export()
+    assert str(pipe) not in [entry["fileName"] for entry in avo.molecules()]
 
 
 # -- undo and redo -------------------------------------------------------------
@@ -286,26 +310,63 @@ def test_change_that_is_no_command_stays_modified(avo, butane, tmp_path):
     assert avo.data("undo")["modified"] is False
 
 
-@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="needs a named pipe")
-def test_edit_during_a_save_is_not_saved(avo, butane, tmp_path):
+def test_edit_during_a_save_is_not_saved(avo, butane, make_pipe, tmp_path):
     """The file gets the molecule as it was when the save started, and an edit
-    made since leaves the document modified. Writing to a named pipe holds the
-    save up until the test reads from it."""
-    pipe = tmp_path / "pipe.cjson"
-    os.mkfifo(pipe)
+    made since leaves the document modified."""
+    pipe = make_pipe("pipe.cjson")
     avo.call("openFile", {"fileName": str(butane)})
     before = coordinates(avo)
-    avo.call("exportFile", {"fileName": str(pipe)})
+    finish_export = avo.start_export(pipe)
     avo.data("editDistance", {"atoms": [0, 1], "value": 2.5})
-    written = json.loads(pipe.read_text())
+    written = json.loads(harness.read_pipe(pipe))
     assert written["atoms"]["coords"]["3d"] == pytest.approx(before, abs=1e-4)
 
-    avo.wait_for(lambda mols: mols[0]["fileName"] == str(pipe), "the save")
+    assert "result" in finish_export()
+    assert avo.molecules()[0]["fileName"] == str(pipe)
     assert avo.info()["modified"] is True
     assert avo.data("undo")["modified"] is True
 
     avo.call("exportFile", {"fileName": str(tmp_path / "saved.cjson")}, wait=True)
     assert avo.info()["modified"] is False
+
+
+def test_undo_in_another_document_during_a_save(avo, butane, make_pipe, tmp_path):
+    """A save holds up the saved state of its own document only."""
+    pipe = make_pipe("pipe.cjson")
+    avo.call("openFile", {"fileName": str(butane)})
+    finish_export = avo.start_export(pipe)
+    second = tmp_path / "second.cjson"
+    second.write_bytes(butane.read_bytes())
+    avo.call("openFile", {"fileName": str(second)})
+    avo.data("editDistance", {"atoms": [0, 1], "value": 2.5})
+    assert avo.data("undo")["modified"] is False
+
+    harness.read_pipe(pipe)
+    assert "result" in finish_export()
+    assert not any(entry["modified"] for entry in avo.molecules())
+
+
+@pytest.mark.parametrize("switch", [False, True], ids=["active", "switched"])
+def test_undo_during_a_failed_save(avo, make_pipe, tmp_path, switch):
+    """An undo back to the saved state counts even if it came during a save
+    elsewhere that then failed. The save fails because the test closes the pipe
+    early; the molecule is big enough not to fit in the pipe's buffer."""
+    uniform = random.Random(0).uniform
+    atoms = ["C %.5f %.5f %.5f\n" % (uniform(0, 500), uniform(0, 500), i) for i in range(9000)]
+    saved = tmp_path / "saved.xyz"
+    saved.write_text("9000\n\n" + "".join(atoms))
+    pipe = make_pipe("pipe.xyz.gz")
+    avo.call("openFile", {"fileName": str(saved)})
+    avo.data("editDistance", {"atoms": [0, 1], "value": 2.5})
+    finish_export = avo.start_export(pipe)
+    assert avo.data("undo")["modified"] is True  # not known until the save ends
+    if switch:
+        avo.load(WATER)
+
+    os.close(os.open(pipe, os.O_RDONLY))
+    assert "error" in finish_export()
+    document = [e for e in avo.molecules() if e["fileName"] == str(saved)]
+    assert [entry["modified"] for entry in document] == [False]
 
 
 def test_selection_effect_on_modified_is_reported(avo, butane, record_property):

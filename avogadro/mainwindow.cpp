@@ -231,6 +231,33 @@ bool isAutosaveFile(const QString& path)
          name.endsWith(autosaveBaseSuffix + QStringLiteral(".gz"));
 }
 
+// Clean up a background read or write, waiting for it if it is still running.
+// Does nothing if there is none.
+void deleteFileThread(QThread*& thread, BackgroundFileFormat*& worker)
+{
+  if (thread == nullptr)
+    return;
+  thread->wait();
+  thread->deleteLater();
+  thread = nullptr;
+  delete worker;
+  worker = nullptr;
+}
+
+QProgressDialog* newFileProgressDialog(QWidget* parent, const QString& title,
+                                       const QString& label)
+{
+  auto* dialog = new QProgressDialog(parent);
+  dialog->setRange(0, 0);
+  dialog->setValue(0);
+  dialog->setMinimumDuration(750);
+  dialog->setWindowTitle(title);
+  dialog->setLabelText(label);
+  /// @todo Add API to abort file ops
+  dialog->setCancelButton(nullptr);
+  return dialog;
+}
+
 // The chemical format is named by the extension underneath any compression
 // suffix: "molecule.cjson.gz" is CJSON that happens to be gzipped, and
 // Io::FileFormat recovers the codec from the same file name on its own.
@@ -471,10 +498,10 @@ MainWindow::MainWindow(const QStringList& fileNames, bool disableSettings,
                        bool skipAutosave, bool skipDialogs)
   : m_molecule(nullptr), m_rwMolecule(nullptr), m_moleculeModel(nullptr),
     m_layerModel(nullptr), m_activeScenePlugin(nullptr),
-    m_queuedFilesStarted(false), m_menuBuilder(new MenuBuilder),
-    m_fileReadThread(nullptr), m_fileWriteThread(nullptr),
-    m_threadedReader(nullptr), m_threadedWriter(nullptr),
-    m_progressDialog(nullptr), m_fileReadMolecule(nullptr),
+    m_menuBuilder(new MenuBuilder), m_fileReadThread(nullptr),
+    m_fileWriteThread(nullptr), m_threadedReader(nullptr),
+    m_threadedWriter(nullptr), m_readProgressDialog(nullptr),
+    m_writeProgressDialog(nullptr), m_fileReadMolecule(nullptr),
     m_fileToolBar(new QToolBar(this)), m_toolToolBar(new QToolBar(this)),
     m_moleculeDirty(false), m_undo(nullptr), m_redo(nullptr),
     m_copyImage(nullptr), m_viewFactory(new ViewFactory)
@@ -628,11 +655,11 @@ MainWindow::MainWindow(const QStringList& fileNames, bool disableSettings,
   // missing or broken Open Babel does not hold up file requests for good.
   QTimer::singleShot(10000, this, &MainWindow::settlePluginFormats);
 
-  // Try to open the file(s) passed in.
+  // The file(s) passed in may need a plugin's format, so they are opened when
+  // the formats have settled, after any recovered autosaves.
   if (!fileNames.isEmpty()) {
-    m_queuedFiles = fileNames;
-    // Give the plugins 5 seconds before timing out queued files.
-    QTimer::singleShot(5000, this, &MainWindow::clearQueuedFiles);
+    for (const QString& file : fileNames)
+      m_queuedFiles.push_back({ file, nullptr });
   } else {
 #ifdef Q_OS_WIN
     qDebug() << " creating new molecule ";
@@ -703,6 +730,11 @@ MainWindow::~MainWindow()
   // Do this first, while our members are still alive: the views, and the
   // plugins parented to them, are deleted later by QWidget::~QWidget.
   disconnectCommandSignals();
+
+  // A file that is still being read or saved: let it finish, as the threads
+  // must not be running when they are deleted with this window.
+  deleteFileThread(m_fileReadThread, m_threadedReader);
+  deleteFileThread(m_fileWriteThread, m_threadedWriter);
 
 #ifdef _3DCONNEXION
   m_TDxController->disableController();
@@ -907,11 +939,13 @@ void MainWindow::setupExtensionDocks()
 
 void MainWindow::closeActiveMolecule()
 {
+  // Another molecule may become the active one while this one is saved.
+  QPointer<Molecule> closing(m_molecule);
   if (!saveFileIfNeeded()) {
     return;
   }
 
-  closeMolecule(m_molecule);
+  closeMolecule(closing);
 }
 
 void MainWindow::closeMolecule(Molecule* molecule)
@@ -1130,14 +1164,21 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event)
 
 void MainWindow::closeEvent(QCloseEvent* e)
 {
+  // Wait for a running save: it decides whether there are unsaved changes, and
+  // it may fail. backgroundWriterFinished() closes the window.
+  if (m_fileWriteThread != nullptr) {
+    m_closeAfterSave = true;
+    e->ignore();
+    return;
+  }
+
   writeSettings();
+  // The active document's autosave goes when it is saved or discarded. Other
+  // open documents keep theirs for recovery.
   if (!saveFileIfNeeded()) {
     e->ignore();
     return;
   }
-  // Quitting: the active document was saved or discarded (or was clean).
-  // Other open documents keep their autosaves for recovery.
-  removeAutosave(m_molecule);
   QMainWindow::closeEvent(e);
 }
 
@@ -1186,11 +1227,10 @@ void MainWindow::dropEvent(QDropEvent* event)
 
         // add these to m_queuedFiles
         // so we can read them later
-        m_queuedFiles.append(fileName);
+        m_queuedFiles.push_back({ fileName, nullptr });
       }
     }
-    if (!m_queuedFiles.empty())
-      readQueuedFiles();
+    readQueuedFiles();
 
     event->acceptProposedAction();
   } else
@@ -1352,11 +1392,12 @@ void MainWindow::setOpenedMolecule(Molecule* mol)
     return;
 
   // A blank document that was never touched has nothing to lose: the opened
-  // file takes its place. The dirty state is read before setMolecule() swaps
-  // it for the new molecule's.
+  // file takes its place, unless it is being saved. The dirty state is read
+  // before setMolecule() swaps it for the new molecule's.
   Molecule* previous = m_molecule;
   const bool replacePrevious = previous != nullptr && previous != mol &&
-                               previous->atomCount() == 0 && !m_moleculeDirty;
+                               previous->atomCount() == 0 && !m_moleculeDirty &&
+                               previous != m_moleculeBeingSaved;
 
   setMolecule(mol);
 
@@ -1398,12 +1439,18 @@ void MainWindow::refreshDisplayTypes()
     m_layerTreeView->setFocus();
 }
 
-void MainWindow::markMoleculeClean()
+void MainWindow::markMoleculeClean(Molecule* molecule)
 {
-  if (m_moleculeDirty) {
+  // Dirty state travels with a molecule while it is not the active one.
+  if (molecule != m_molecule) {
+    molecule->setProperty(dirtyProperty, false);
+  } else if (m_moleculeDirty) {
     m_moleculeDirty = false;
     updateWindowTitle();
   }
+  // Nothing is left to recover. The next autosave picks a new name, which
+  // follows the file name.
+  removeAutosave(molecule);
 }
 
 void MainWindow::updateWindowTitle()
@@ -1563,6 +1610,14 @@ bool MainWindow::openFile(const QString& fileName, Io::FileFormat* reader)
     return false;
   }
 
+  // Only one read can be in flight, so this file waits its turn.
+  // backgroundReaderFinished() opens the queued files.
+  if (m_fileReadThread != nullptr) {
+    m_queuedFiles.push_back(
+      { fileName, std::unique_ptr<Io::FileFormat>(reader) });
+    return true;
+  }
+
   if (reader == nullptr) {
     const Io::FileFormat* format = QtGui::FileFormatDialog::findFileFormat(
       this, tr("Select file reader"), fileName,
@@ -1580,39 +1635,25 @@ bool MainWindow::openFile(const QString& fileName, Io::FileFormat* reader)
   }
 
   // Prepare the background thread to read in the selected file.
-  if (!m_fileReadThread)
-    m_fileReadThread = new QThread(this);
-
-  if (m_threadedReader)
-    m_threadedReader->deleteLater();
   m_threadedReader = new BackgroundFileFormat(reader);
-  if (m_fileReadMolecule)
-    m_fileReadMolecule->deleteLater();
   m_fileReadMolecule = new Molecule(this);
   // make sure the filename is UTF-8 for serialization
   m_fileReadMolecule->setData("fileName", fileName.toStdString());
-  m_threadedReader->moveToThread(m_fileReadThread);
   m_threadedReader->setMolecule(m_fileReadMolecule);
   m_threadedReader->setFileName(fileName);
 
   // Setup a progress dialog in case file loading is slow
-  m_progressDialog = new QProgressDialog(this);
-  m_progressDialog->setRange(0, 0);
-  m_progressDialog->setValue(0);
-  m_progressDialog->setMinimumDuration(750);
-  m_progressDialog->setWindowTitle(tr("Reading File"));
-  m_progressDialog->setLabelText(
+  m_readProgressDialog = newFileProgressDialog(
+    this, tr("Reading File"),
     tr("Opening file '%1'\nwith '%2'").arg(fileName).arg(ident));
-  /// @todo Add API to abort file ops
-  m_progressDialog->setCancelButton(nullptr);
 
   // Some readers (e.g. Generic Output) only know which program wrote the file
   // after they start parsing it, so poll for a better identifier and refresh
   // the label once it changes. The timer is a child of the dialog, so it goes
   // away with it, and the guards cover a read finishing between timeouts.
-  QPointer<QProgressDialog> dialog(m_progressDialog);
+  QPointer<QProgressDialog> dialog(m_readProgressDialog);
   QPointer<BackgroundFileFormat> backgroundReader(m_threadedReader);
-  auto* identifierTimer = new QTimer(m_progressDialog);
+  auto* identifierTimer = new QTimer(m_readProgressDialog);
   identifierTimer->setInterval(1000);
   connect(
     identifierTimer, &QTimer::timeout, this,
@@ -1631,16 +1672,15 @@ bool MainWindow::openFile(const QString& fileName, Io::FileFormat* reader)
     });
   identifierTimer->start();
 
-  connect(m_fileReadThread, &QThread::started, m_threadedReader,
-          &BackgroundFileFormat::read);
-  connect(m_threadedReader, &BackgroundFileFormat::finished, m_fileReadThread,
-          &QThread::quit);
-  connect(m_threadedReader, &BackgroundFileFormat::finished, this,
+  m_fileReadThread =
+    QThread::create([worker = m_threadedReader] { worker->read(); });
+  m_fileReadThread->setParent(this);
+  connect(m_fileReadThread, &QThread::finished, this,
           &MainWindow::backgroundReaderFinished);
 
   // Start the file operation
   m_fileReadThread->start();
-  m_progressDialog->show();
+  m_readProgressDialog->show();
 
   return true;
 }
@@ -1661,7 +1701,7 @@ void MainWindow::setDefaultFileDialogPath(const QString& path)
 void MainWindow::backgroundReaderFinished()
 {
   QString fileName = m_threadedReader->fileName();
-  if (m_progressDialog->wasCanceled()) {
+  if (m_readProgressDialog->wasCanceled()) {
     delete m_fileReadMolecule;
   } else if (m_threadedReader->success()) {
     const bool recovered = !fileName.isEmpty() && isAutosaveFile(fileName);
@@ -1731,45 +1771,36 @@ void MainWindow::backgroundReaderFinished()
     }
     delete m_fileReadMolecule;
   }
-  m_fileReadThread->deleteLater();
-  m_fileReadThread = nullptr;
-  m_threadedReader->deleteLater();
-  m_threadedReader = nullptr;
+  deleteFileThread(m_fileReadThread, m_threadedReader);
   m_fileReadMolecule = nullptr;
-  m_progressDialog->hide();
-  m_progressDialog->deleteLater();
-  m_progressDialog = nullptr;
+  m_readProgressDialog->hide();
+  m_readProgressDialog->deleteLater();
+  m_readProgressDialog = nullptr;
 
   reassignCustomElements();
 
-  if (!m_queuedFiles.empty())
-    readQueuedFiles();
+  readQueuedFiles();
 }
 
 bool MainWindow::backgroundWriterFinished()
 {
   QString fileName = m_threadedWriter->fileName();
-  // The writer is always handed a QtGui::Molecule (see
-  // saveFile()/saveFileAs()).
-  QPointer<QtGui::Molecule> writtenMolecule =
-    dynamic_cast<QtGui::Molecule*>(m_threadedWriter->molecule());
+  // Null if the document was closed while the write ran.
+  QPointer<QtGui::Molecule> writtenMolecule = m_moleculeBeingSaved;
   bool success = false;
-  bool savedState = false;
   QString errorMessage;
-  if (!m_progressDialog->wasCanceled()) {
+  if (!m_writeProgressDialog->wasCanceled()) {
     if (m_threadedWriter->success()) {
       statusBar()->showMessage(
         tr("Saved file %1", "%1 = filename").arg(fileName));
-      m_threadedWriter->molecule()->setData("fileName", fileName.toStdString());
-      // Edits made while the write ran are not in the file (see saveFileAs()).
-      savedState =
-        writtenMolecule && SavedState::of(writtenMolecule)->writeSucceeded();
-      // The written molecule is normally the active one, but may not be if the
-      // user switched while the write ran.
-      if (savedState && writtenMolecule == m_molecule)
-        markMoleculeClean();
-      else if (savedState)
-        writtenMolecule->setProperty(dirtyProperty, false);
+      if (writtenMolecule) {
+        writtenMolecule->setData("fileName", fileName.toStdString());
+        writtenMolecule->setProperty(recoveredProperty, QVariant());
+        // Edits made while the write ran are not in the file (see
+        // saveFileAs()).
+        if (SavedState::of(writtenMolecule)->writeSucceeded())
+          markMoleculeClean(writtenMolecule);
+      }
       updateWindowTitle();
       m_recentFiles.prepend(fileName);
       updateRecentFiles();
@@ -1787,24 +1818,18 @@ bool MainWindow::backgroundWriterFinished()
   } else {
     errorMessage = tr("The save was canceled.");
   }
-  m_fileWriteThread->deleteLater();
-  m_fileWriteThread = nullptr;
-  m_threadedWriter->setMoleculeToWrite(nullptr); // free the copy now
-  m_threadedWriter->deleteLater();
-  m_threadedWriter = nullptr;
-  m_progressDialog->deleteLater();
-  m_progressDialog = nullptr;
+  deleteFileThread(m_fileWriteThread, m_threadedWriter);
+  m_moleculeBeingSaved = nullptr;
+  m_writeProgressDialog->deleteLater();
+  m_writeProgressDialog = nullptr;
 
-  // On successful save (or Save As) the autosave is obsolete. The next autosave
-  // picks a new name, which follows the new file name.
-  if (success) {
-    if (savedState)
-      removeAutosave(writtenMolecule);
-    if (writtenMolecule)
-      writtenMolecule->setProperty(recoveredProperty, QVariant());
-  } else if (writtenMolecule &&
-             mayHaveChangedFile(*writtenMolecule, fileName)) {
-    SavedState::of(writtenMolecule)->forget();
+  if (!success && writtenMolecule) {
+    SavedState* state = SavedState::of(writtenMolecule);
+    state->settle();
+    if (mayHaveChangedFile(*writtenMolecule, fileName))
+      state->forget();
+    // An undo during the write may have led back to the saved state.
+    markCleanIfSaved(writtenMolecule);
   }
 
   // Report back to a script that is waiting on this export via RPC, the
@@ -1815,6 +1840,11 @@ bool MainWindow::backgroundWriterFinished()
     QVariantMap result;
     result["fileName"] = fileName;
     emit commandCompleted(token, success, errorMessage, result);
+  }
+
+  if (m_closeAfterSave) {
+    m_closeAfterSave = false;
+    QTimer::singleShot(0, this, &QWidget::close);
   }
 
   return success;
@@ -2301,12 +2331,11 @@ void MainWindow::checkAutosaveRecovery()
     QMessageBox::Yes | QMessageBox::No);
 
   if (reply == QMessageBox::Yes) {
-    // Open them one after another through the queue: each read replaces the
-    // single in-flight reader state. backgroundReaderFinished() recognizes
-    // these as recovered autosaves and hands each one to its molecule.
+    // Only queue them: this runs before the window is set up.
+    // backgroundReaderFinished() recognizes these as recovered autosaves and
+    // hands each one to its molecule.
     for (const QString& file : autosaveFiles)
-      m_queuedFiles.append(autosaveDir.absoluteFilePath(file));
-    readQueuedFiles();
+      m_queuedFiles.push_back({ autosaveDir.absoluteFilePath(file), nullptr });
   }
 
   // Optionally, cleanup old autosaves
@@ -3310,9 +3339,9 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
     return false;
   }
 
-  // Only one write can be in flight: m_threadedWriter, m_progressDialog and
-  // m_pendingExportToken are all single-slot state, so starting a second one
-  // now would strand the running thread and report its result against the
+  // Only one write can be in flight: m_threadedWriter, m_writeProgressDialog
+  // and m_pendingExportToken are all single-slot state, so starting a second
+  // one now would strand the running thread and report its result against the
   // wrong request. backgroundWriterFinished() clears the thread when it is
   // done, so this only rejects genuinely concurrent writes.
   if (m_fileWriteThread != nullptr) {
@@ -3321,7 +3350,6 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
   }
 
   // Initialize out writer.
-  m_fileWriteThread = new QThread(this);
   m_threadedWriter = new BackgroundFileFormat(writer);
 
   // get the camera modelView and projection to save it
@@ -3339,50 +3367,44 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
     mol->setData("projection", projection);
   }
 
-  // Write a copy, so that an edit made while the write runs is not in the file.
-  // The copy shares its data with the molecule until either one changes.
+  // Write a copy, so that an edit made while the write runs is not in the file,
+  // and closing the document does not affect it. The copy shares its data with
+  // the molecule until either one changes.
   // Hidden atoms only go to the native format, which stores the layers.
-  if (!isNativeFormat(ident.toStdString()) && hasHiddenAtoms(*mol))
-    m_threadedWriter->setMoleculeToWrite(copyWithoutHiddenAtoms(*mol));
-  else
-    m_threadedWriter->setMoleculeToWrite(
-      std::make_unique<Core::Molecule>(*mol));
+  m_threadedWriter->setMoleculeToWrite(
+    isNativeFormat(ident.toStdString()) ? std::make_unique<Core::Molecule>(*mol)
+                                        : copyWithoutHiddenAtoms(*mol));
   SavedState::of(mol)->beginWrite();
 
-  // Prepare the background thread to write the selected file.
-  m_threadedWriter->moveToThread(m_fileWriteThread);
-  m_threadedWriter->setMolecule(mol);
+  m_moleculeBeingSaved = mol;
   m_threadedWriter->setFileName(fileName);
 
   // Setup a progress dialog in case file loading is slow
-  m_progressDialog = new QProgressDialog(this);
-  m_progressDialog->setRange(0, 0);
-  m_progressDialog->setValue(0);
-  m_progressDialog->setMinimumDuration(750);
-  m_progressDialog->setWindowTitle(tr("Saving File in Progress…"));
-  m_progressDialog->setLabelText(
+  m_writeProgressDialog = newFileProgressDialog(
+    this, tr("Saving File in Progress…"),
     tr("Saving file “%1”\nwith “%2”", "%1 = file name, %2 = format")
       .arg(fileName)
       .arg(ident));
-  /// @todo Add API to abort file ops
-  m_progressDialog->setCancelButton(nullptr);
-  connect(m_fileWriteThread, &QThread::started, m_threadedWriter,
-          &BackgroundFileFormat::write);
-  connect(m_threadedWriter, &BackgroundFileFormat::finished, m_fileWriteThread,
-          &QThread::quit);
+
+  // Prepare the background thread to write the selected file.
+  m_fileWriteThread =
+    QThread::create([worker = m_threadedWriter] { worker->write(); });
+  m_fileWriteThread->setParent(this);
 
   // Start the file operation
-  m_progressDialog->show();
+  m_writeProgressDialog->show();
   if (async) {
-    connect(m_threadedWriter, &BackgroundFileFormat::finished, this,
+    connect(m_fileWriteThread, &QThread::finished, this,
             &MainWindow::backgroundWriterFinished);
     m_fileWriteThread->start();
     return true;
   } else {
-    QTimer::singleShot(0, m_fileWriteThread, SLOT(start()));
     QEventLoop loop;
     connect(m_fileWriteThread, &QThread::finished, &loop, &QEventLoop::quit);
+    m_fileWriteThread->start();
     loop.exec();
+    // Quitting the application ends the loop early.
+    m_fileWriteThread->wait();
     return backgroundWriterFinished();
   }
 }
@@ -3461,7 +3483,7 @@ void MainWindow::undoEdit()
     m_molecule->emitChanged(Molecule::Atoms | Molecule::Added);
     m_layerModel->updateRows();
     activeMoleculeEdited();
-    markCleanIfSaved();
+    markCleanIfSaved(m_molecule);
   }
 }
 
@@ -3473,27 +3495,26 @@ void MainWindow::redoEdit()
     m_molecule->emitChanged(Molecule::Atoms | Molecule::Added);
     m_layerModel->updateRows();
     activeMoleculeEdited();
-    markCleanIfSaved();
+    markCleanIfSaved(m_molecule);
   }
 }
 
-void MainWindow::markCleanIfSaved()
+void MainWindow::markCleanIfSaved(Molecule* molecule)
 {
   // Anywhere else on the stack, the changed() that undoEdit() and redoEdit()
   // emit has already marked the document modified.
-  if (!SavedState::of(m_molecule)->isCurrent())
+  if (!SavedState::of(molecule)->isCurrent())
     return;
   // A recovered document has no saved state to return to: it stays modified
   // and keeps its autosave.
-  if (m_molecule->property(recoveredProperty).toBool())
+  if (molecule->property(recoveredProperty).toBool())
     return;
   // The file is being replaced: whether it still matches is not known until
   // the write finishes.
-  if (m_fileWriteThread != nullptr)
+  if (molecule == m_moleculeBeingSaved)
     return;
 
-  markMoleculeClean();
-  removeAutosave(m_molecule);
+  markMoleculeClean(molecule);
 }
 
 void MainWindow::activeMoleculeEdited()
@@ -4141,14 +4162,22 @@ bool MainWindow::saveFileIfNeeded()
     int response = msgBox.exec();
 
     switch (static_cast<QMessageBox::StandardButton>(response)) {
-      case QMessageBox::Save:
+      case QMessageBox::Save: {
         // Synchronous save -- needed so that we don't lose changes if the
         // writer
         // fails:
-        return saveFile(/*async=*/false);
+        QPointer<Molecule> saved(m_molecule);
+        if (!saveFile(/*async=*/false))
+          return false;
+        // An edit made while the write ran is not in the file: ask again.
+        if (isModified(saved)) {
+          setMolecule(saved);
+          return saveFileIfNeeded();
+        }
+        return true;
+      }
       case QMessageBox::Discard:
-        removeAutosave(m_molecule);
-        markMoleculeClean();
+        markMoleculeClean(m_molecule);
         return true;
       default:
       case QMessageBox::Cancel:
@@ -4381,7 +4410,6 @@ void MainWindow::fileFormatsReady()
     }
   }
   settlePluginFormats();
-  readQueuedFiles();
 }
 
 void MainWindow::settlePluginFormats()
@@ -4390,47 +4418,22 @@ void MainWindow::settlePluginFormats()
     return;
   m_pluginFormatsSettled = true;
   emit pluginFormatsReady();
+  readQueuedFiles();
 }
 
 void MainWindow::readQueuedFiles()
 {
-  m_queuedFilesStarted = true;
-  if (!m_queuedFiles.empty()) {
-    QString file = m_queuedFiles.first();
-    m_queuedFiles.removeFirst();
-    const FileFormat* format = QtGui::FileFormatDialog::findFileFormat(
-      this, tr("Select file format"), file, FileFormat::File | FileFormat::Read,
-      "Avogadro:");
-
-    if (!openFile(file, format ? format->newInstance() : nullptr)) {
-      if (dialogsSkipped()) {
-        qWarning("--skip-dialogs: skipped 'Cannot open file' dialog; "
-                 "Avogadro cannot open '%s'.",
-                 qPrintable(file));
-      } else {
-        QMessageBox::warning(this, tr("Cannot open file"),
-                             tr("Avogadro cannot open"
-                                " “%1”.")
-                               .arg(file));
-      }
+  // A file may need a plugin's format: settlePluginFormats() calls this again.
+  if (!m_pluginFormatsSettled)
+    return;
+  // backgroundReaderFinished() calls this again when the current read is done.
+  while (m_fileReadThread == nullptr && !m_queuedFiles.empty()) {
+    QueuedFile file = std::move(m_queuedFiles.front());
+    m_queuedFiles.pop_front();
+    if (!openFile(file.fileName, file.reader.release())) {
+      warnUser(Severity::Warning, tr("Cannot open file"),
+               tr("Avogadro cannot open “%1”.").arg(file.fileName));
     }
-  }
-}
-
-void MainWindow::clearQueuedFiles()
-{
-  if (!m_queuedFilesStarted && !m_queuedFiles.isEmpty()) {
-    if (dialogsSkipped()) {
-      qWarning("--skip-dialogs: skipped 'Cannot open files' dialog; "
-               "Avogadro cannot open '%s'.",
-               qPrintable(m_queuedFiles.join("', '")));
-    } else {
-      QMessageBox::warning(this, tr("Cannot open files"),
-                           tr("Avogadro cannot open"
-                              " “%1”.")
-                             .arg(m_queuedFiles.join("\n")));
-    }
-    m_queuedFiles.clear();
   }
 }
 

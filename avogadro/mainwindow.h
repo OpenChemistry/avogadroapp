@@ -10,10 +10,13 @@
 
 #include <QtCore/QHash>
 #include <QtCore/QList>
+#include <QtCore/QPointer>
 #include <QtCore/QStringList>
 #include <QtCore/QVariantMap>
 #include <QtWidgets/QMainWindow>
 
+#include <deque>
+#include <memory>
 #include <vector>
 
 #ifdef QTTESTING
@@ -101,15 +104,16 @@ public slots:
   void markMoleculeDirty(unsigned int changes = ~0u);
 
   /**
-   * Update internal state to reflect that the molecule is not modified.
+   * Update internal state to reflect that @a molecule is not modified, and
+   * remove its autosave.
    */
-  void markMoleculeClean();
+  void markMoleculeClean(QtGui::Molecule* molecule);
 
   /**
-   * After an undo or redo: if that led back to the state last saved (or
-   * opened), mark the molecule as not modified and remove its autosave.
+   * If @a molecule is in the state last saved (or opened), for example after an
+   * undo, mark it as not modified.
    */
-  void markCleanIfSaved();
+  void markCleanIfSaved(QtGui::Molecule* molecule);
 
   /**
    * Update the main window title.
@@ -514,22 +518,14 @@ private slots:
   void fileFormatsReady();
 
   /**
-   * @brief Attempt to read any files requested on the command line, intended to
-   * be called after the fileFormatsReady slot is triggered for formats added by
-   * extensions. Any that are successfully read will be removed from the list,
-   * after the timeout triggers the list will be cleared.
+   * @brief Open the queued files (command line, drag and drop, recovered
+   * autosaves) one after another, warning about any that cannot be opened.
    */
   void readQueuedFiles();
 
   /**
-   * @brief Clear the list of queued files, triggered by a timeout to allow
-   * delayed file readying within the first few seconds of application start up.
-   */
-  void clearQueuedFiles();
-
-  /**
    * @brief Mark the plugin file formats as settled (once), see
-   * pluginFormatsSettled().
+   * pluginFormatsSettled(), and open the files that were waiting for them.
    */
   void settlePluginFormats();
 
@@ -773,8 +769,13 @@ private:
   QtGui::MoleculeModel* m_moleculeModel;
   QtGui::LayerModel* m_layerModel;
   QtGui::ScenePlugin* m_activeScenePlugin;
-  bool m_queuedFilesStarted;
-  QStringList m_queuedFiles;
+  // The files waiting to be opened, with the reader if one was chosen.
+  struct QueuedFile
+  {
+    QString fileName;
+    std::unique_ptr<Io::FileFormat> reader;
+  };
+  std::deque<QueuedFile> m_queuedFiles;
   bool m_pluginFormatsSettled = false;
   QTimer* m_autosaveTimer = nullptr; // for the autosave timer
   // Skip autosave recovery and writing autosaves entirely, so that a
@@ -793,7 +794,13 @@ private:
   QThread* m_fileWriteThread;
   BackgroundFileFormat* m_threadedReader;
   BackgroundFileFormat* m_threadedWriter;
-  QProgressDialog* m_progressDialog;
+  // The document that m_threadedWriter saves; null once it has been closed.
+  QPointer<QtGui::Molecule> m_moleculeBeingSaved;
+  // The window was asked to close during a save; it does when the save ends.
+  bool m_closeAfterSave = false;
+  // One each, as a file can be opened while another is being saved.
+  QProgressDialog* m_readProgressDialog;
+  QProgressDialog* m_writeProgressDialog;
   QtGui::Molecule* m_fileReadMolecule;
   // Set by exportFile() when the RPC listener is waiting on an async write;
   // backgroundWriterFinished() reports back through commandCompleted().

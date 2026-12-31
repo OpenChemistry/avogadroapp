@@ -462,7 +462,7 @@ def test_export_file_failure_is_an_error_not_a_dialog(avo, tmp_path):
     assert avo.call("exportFile", {"fileName": str(bad)}) is True
 
     good = tmp_path / "ethane.xyz"
-    result = avo.call("exportFile", {"fileName": str(good)}, wait=True, timeout=15)
+    result = avo.export_after_save(good)
     assert result == {"status": "finished", "data": {"fileName": str(good)}}
     assert good.read_text().splitlines()[0].strip() == "8"
     assert avo.app.alive()
