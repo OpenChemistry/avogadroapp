@@ -464,13 +464,12 @@ MainWindow::MainWindow(const QStringList& fileNames, bool disableSettings,
                        bool skipAutosave, bool skipDialogs)
   : m_molecule(nullptr), m_rwMolecule(nullptr), m_moleculeModel(nullptr),
     m_layerModel(nullptr), m_activeScenePlugin(nullptr),
-    m_queuedFilesStarted(false), m_menuBuilder(new MenuBuilder),
-    m_fileReadThread(nullptr), m_fileWriteThread(nullptr),
-    m_threadedReader(nullptr), m_threadedWriter(nullptr),
-    m_progressDialog(nullptr), m_fileReadMolecule(nullptr),
-    m_fileToolBar(new QToolBar(this)), m_toolToolBar(new QToolBar(this)),
-    m_moleculeDirty(false), m_undo(nullptr), m_redo(nullptr),
-    m_copyImage(nullptr), m_viewFactory(new ViewFactory)
+    m_menuBuilder(new MenuBuilder), m_fileReadThread(nullptr),
+    m_fileWriteThread(nullptr), m_threadedReader(nullptr),
+    m_threadedWriter(nullptr), m_progressDialog(nullptr),
+    m_fileReadMolecule(nullptr), m_fileToolBar(new QToolBar(this)),
+    m_toolToolBar(new QToolBar(this)), m_moleculeDirty(false), m_undo(nullptr),
+    m_redo(nullptr), m_copyImage(nullptr), m_viewFactory(new ViewFactory)
 #ifdef _3DCONNEXION
     ,
     m_TDxController(nullptr)
@@ -621,11 +620,10 @@ MainWindow::MainWindow(const QStringList& fileNames, bool disableSettings,
   // missing or broken Open Babel does not hold up file requests for good.
   QTimer::singleShot(10000, this, &MainWindow::settlePluginFormats);
 
-  // Try to open the file(s) passed in.
+  // The file(s) passed in may need a plugin's format, so they are opened when
+  // the formats have settled.
   if (!fileNames.isEmpty()) {
     m_queuedFiles = fileNames;
-    // Give the plugins 5 seconds before timing out queued files.
-    QTimer::singleShot(5000, this, &MainWindow::clearQueuedFiles);
   } else {
 #ifdef Q_OS_WIN
     qDebug() << " creating new molecule ";
@@ -4350,7 +4348,6 @@ void MainWindow::fileFormatsReady()
     }
   }
   settlePluginFormats();
-  readQueuedFiles();
 }
 
 void MainWindow::settlePluginFormats()
@@ -4359,17 +4356,14 @@ void MainWindow::settlePluginFormats()
     return;
   m_pluginFormatsSettled = true;
   emit pluginFormatsReady();
+  readQueuedFiles();
 }
 
 void MainWindow::readQueuedFiles()
 {
-  m_queuedFilesStarted = true;
   // backgroundReaderFinished() calls this again when the current read is done.
-  if (m_fileReadThread != nullptr)
-    return;
-  if (!m_queuedFiles.empty()) {
-    QString file = m_queuedFiles.first();
-    m_queuedFiles.removeFirst();
+  while (m_fileReadThread == nullptr && !m_queuedFiles.empty()) {
+    QString file = m_queuedFiles.takeFirst();
     const FileFormat* format = QtGui::FileFormatDialog::findFileFormat(
       this, tr("Select file format"), file, FileFormat::File | FileFormat::Read,
       "Avogadro:");
@@ -4386,23 +4380,6 @@ void MainWindow::readQueuedFiles()
                                .arg(file));
       }
     }
-  }
-}
-
-void MainWindow::clearQueuedFiles()
-{
-  if (!m_queuedFilesStarted && !m_queuedFiles.isEmpty()) {
-    if (dialogsSkipped()) {
-      qWarning("--skip-dialogs: skipped 'Cannot open files' dialog; "
-               "Avogadro cannot open '%s'.",
-               qPrintable(m_queuedFiles.join("', '")));
-    } else {
-      QMessageBox::warning(this, tr("Cannot open files"),
-                           tr("Avogadro cannot open"
-                              " “%1”.")
-                             .arg(m_queuedFiles.join("\n")));
-    }
-    m_queuedFiles.clear();
   }
 }
 

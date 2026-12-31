@@ -1,4 +1,9 @@
-"""Requests made the instant RPC answers must not race application startup."""
+"""Requests made the instant RPC answers must not race application startup, and
+files on the command line must open however long the plugins take."""
+
+import os
+
+import pytest
 
 # The smallest CIF that Open Babel reads: one atom in a P 1 cell.
 CIF = """data_first_request
@@ -28,3 +33,25 @@ def test_open_cif_as_first_request(launch, tmp_path):
     app = launch()  # a fresh app: nothing has warmed up the readers
     app.call("openFile", {"fileName": str(path)})
     assert app.info()["atomCount"] >= 1
+
+
+@pytest.fixture
+def stuck_obabel(tmp_path, monkeypatch):
+    """An Open Babel that never answers the format query, so the application
+    has to give up on it (after 10 s) before it settles the file formats."""
+    if os.name == "nt":
+        pytest.skip("uses a shell script")
+    script = tmp_path / "obabel"
+    script.write_text("#!/bin/sh\nexec sleep 60\n")
+    script.chmod(0o755)
+    monkeypatch.setenv("AVO_OBABEL_EXECUTABLE", str(script))
+
+
+def test_launch_files_open_without_open_babel(launch, stuck_obabel, butane, tmp_path):
+    """The built-in readers open what they can, and a file that none of them
+    reads does not hold up the ones behind it."""
+    unknown = tmp_path / "unknown.notaformat"
+    unknown.write_text("nothing reads this")
+    app = launch(str(unknown), str(butane))
+    molecules = app.wait_for(lambda m: len(m) >= 1, "butane to open")
+    assert [entry["formula"] for entry in molecules] == ["C4H10"]
