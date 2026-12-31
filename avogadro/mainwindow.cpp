@@ -213,6 +213,17 @@ bool isAutosaveFile(const QString& path)
          name.endsWith(autosaveBaseSuffix + QStringLiteral(".gz"));
 }
 
+// Clean up a background read or write once its thread's finished() signal has
+// arrived. The thread emits that just before it stops, so wait for it. The
+// worker is deleted here because deleteLater() would never run: its thread has
+// no event loop any more.
+void deleteFileThread(QThread* thread, BackgroundFileFormat* worker)
+{
+  thread->wait();
+  delete worker;
+  thread->deleteLater();
+}
+
 // The chemical format is named by the extension underneath any compression
 // suffix: "molecule.cjson.gz" is CJSON that happens to be gzipped, and
 // Io::FileFormat recovers the codec from the same file name on its own.
@@ -1556,6 +1567,14 @@ bool MainWindow::openFile(const QString& fileName, Io::FileFormat* reader)
     return false;
   }
 
+  // Only one read can be in flight, so this file waits its turn.
+  // backgroundReaderFinished() opens the queued files.
+  if (m_fileReadThread != nullptr) {
+    delete reader;
+    m_queuedFiles.append(fileName);
+    return true;
+  }
+
   if (reader == nullptr) {
     const Io::FileFormat* format = QtGui::FileFormatDialog::findFileFormat(
       this, tr("Select file reader"), fileName,
@@ -1573,14 +1592,8 @@ bool MainWindow::openFile(const QString& fileName, Io::FileFormat* reader)
   }
 
   // Prepare the background thread to read in the selected file.
-  if (!m_fileReadThread)
-    m_fileReadThread = new QThread(this);
-
-  if (m_threadedReader)
-    m_threadedReader->deleteLater();
+  m_fileReadThread = new QThread(this);
   m_threadedReader = new BackgroundFileFormat(reader);
-  if (m_fileReadMolecule)
-    m_fileReadMolecule->deleteLater();
   m_fileReadMolecule = new Molecule(this);
   // make sure the filename is UTF-8 for serialization
   m_fileReadMolecule->setData("fileName", fileName.toStdString());
@@ -1628,7 +1641,7 @@ bool MainWindow::openFile(const QString& fileName, Io::FileFormat* reader)
           &BackgroundFileFormat::read);
   connect(m_threadedReader, &BackgroundFileFormat::finished, m_fileReadThread,
           &QThread::quit);
-  connect(m_threadedReader, &BackgroundFileFormat::finished, this,
+  connect(m_fileReadThread, &QThread::finished, this,
           &MainWindow::backgroundReaderFinished);
 
   // Start the file operation
@@ -1724,9 +1737,8 @@ void MainWindow::backgroundReaderFinished()
     }
     delete m_fileReadMolecule;
   }
-  m_fileReadThread->deleteLater();
+  deleteFileThread(m_fileReadThread, m_threadedReader);
   m_fileReadThread = nullptr;
-  m_threadedReader->deleteLater();
   m_threadedReader = nullptr;
   m_fileReadMolecule = nullptr;
   m_progressDialog->hide();
@@ -1776,9 +1788,8 @@ bool MainWindow::backgroundWriterFinished()
   } else {
     errorMessage = tr("The save was canceled.");
   }
-  m_fileWriteThread->deleteLater();
+  deleteFileThread(m_fileWriteThread, m_threadedWriter);
   m_fileWriteThread = nullptr;
-  m_threadedWriter->deleteLater();
   m_threadedWriter = nullptr;
   m_progressDialog->deleteLater();
   m_progressDialog = nullptr;
@@ -3352,7 +3363,7 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
   // Start the file operation
   m_progressDialog->show();
   if (async) {
-    connect(m_threadedWriter, &BackgroundFileFormat::finished, this,
+    connect(m_fileWriteThread, &QThread::finished, this,
             &MainWindow::backgroundWriterFinished);
     m_fileWriteThread->start();
     return true;
@@ -4353,6 +4364,9 @@ void MainWindow::settlePluginFormats()
 void MainWindow::readQueuedFiles()
 {
   m_queuedFilesStarted = true;
+  // backgroundReaderFinished() calls this again when the current read is done.
+  if (m_fileReadThread != nullptr)
+    return;
   if (!m_queuedFiles.empty()) {
     QString file = m_queuedFiles.first();
     m_queuedFiles.removeFirst();
