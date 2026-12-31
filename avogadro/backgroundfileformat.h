@@ -45,7 +45,8 @@ public:
 
   /**
    * Write @a mol instead of molecule(), which stays the document the write
-   * is about. Takes ownership. Used to leave hidden atoms out of a non-native
+   * is about. Takes ownership. Used to write a copy, which edits to the
+   * document cannot reach, and to leave hidden atoms out of a non-native
    * export.
    */
   void setMoleculeToWrite(std::unique_ptr<Core::Molecule> mol);

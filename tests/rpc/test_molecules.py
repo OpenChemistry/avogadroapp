@@ -221,6 +221,93 @@ def test_modified_follows_edit_undo_redo(avo, butane):
     assert avo.info()["fileName"] == ""
 
 
+def test_modified_follows_the_saved_state(avo, butane, tmp_path):
+    """A save moves the state that undo and redo call unmodified: undoing past
+    it leaves the file with an edit that the document no longer has."""
+    avo.call("openFile", {"fileName": str(butane)})
+    avo.data("editDistance", {"atoms": [0, 1], "value": 2.5})
+    avo.call("exportFile", {"fileName": str(tmp_path / "saved.cjson")}, wait=True)
+    assert avo.info()["modified"] is False
+
+    state = avo.data("undo")  # past the save, to the start of the stack
+    assert (state["canUndo"], state["modified"]) == (False, True)
+    state = avo.data("redo")  # back at the save
+    assert (state["canUndo"], state["modified"]) == (True, False)
+
+    avo.data("editDistance", {"atoms": [0, 1], "value": 3.0})
+    assert avo.info()["modified"] is True
+    state = avo.data("undo")  # back at the save, with the first edit below it
+    assert (state["canUndo"], state["modified"]) == (True, False)
+    assert avo.data("redo")["modified"] is True
+
+
+def test_failed_save_keeps_the_saved_state(avo, butane, tmp_path):
+    """A save that never touched the document's file leaves it the saved state
+    to undo to."""
+    path = tmp_path / "saved.cjson"
+    avo.call("openFile", {"fileName": str(butane)})
+    avo.call("exportFile", {"fileName": str(path)}, wait=True)
+    avo.data("editDistance", {"atoms": [0, 1], "value": 2.5})
+
+    elsewhere = tmp_path / "missing" / "saved.cjson"
+    avo.expect_error("exportFile", {"fileName": str(elsewhere)}, wait=True)
+    assert avo.info()["modified"] is True
+    assert avo.data("undo")["modified"] is False
+
+    avo.data("redo")
+    path.chmod(0o444)
+    if not os.access(path, os.W_OK):  # root can write to it regardless
+        avo.expect_error("exportFile", {"fileName": str(path)}, wait=True)
+        assert avo.info()["modified"] is True
+        assert avo.data("undo")["modified"] is False
+
+
+def test_change_that_is_no_command_stays_modified(avo, butane, tmp_path):
+    """Undoing back to the saved state does not revert a change that is not an
+    undo command, whether it came before or after one that is."""
+    path = {"fileName": str(tmp_path / "saved.cjson")}
+    avo.call("openFile", {"fileName": str(butane)})
+    avo.data("selectAll")
+    avo.call("exportFile", path, wait=True)
+    assert avo.info()["modified"] is False
+
+    avo.data("editDistance", {"atoms": [0, 1], "value": 2.5})
+    avo.data("freezeSelected")
+    assert avo.data("undo")["modified"] is True
+
+    avo.call("exportFile", path, wait=True)
+    assert avo.info()["modified"] is False
+    avo.data("unfreezeSelected")
+    avo.data("editDistance", {"atoms": [0, 1], "value": 2.5})
+    assert avo.data("undo")["modified"] is True
+
+    avo.call("exportFile", path, wait=True)  # a save starts afresh
+    avo.data("editDistance", {"atoms": [0, 1], "value": 2.5})
+    assert avo.data("undo")["modified"] is False
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="needs a named pipe")
+def test_edit_during_a_save_is_not_saved(avo, butane, tmp_path):
+    """The file gets the molecule as it was when the save started, and an edit
+    made since leaves the document modified. Writing to a named pipe holds the
+    save up until the test reads from it."""
+    pipe = tmp_path / "pipe.cjson"
+    os.mkfifo(pipe)
+    avo.call("openFile", {"fileName": str(butane)})
+    before = coordinates(avo)
+    avo.call("exportFile", {"fileName": str(pipe)})
+    avo.data("editDistance", {"atoms": [0, 1], "value": 2.5})
+    written = json.loads(pipe.read_text())
+    assert written["atoms"]["coords"]["3d"] == pytest.approx(before, abs=1e-4)
+
+    avo.wait_for(lambda mols: mols[0]["fileName"] == str(pipe), "the save")
+    assert avo.info()["modified"] is True
+    assert avo.data("undo")["modified"] is True
+
+    avo.call("exportFile", {"fileName": str(tmp_path / "saved.cjson")}, wait=True)
+    assert avo.info()["modified"] is False
+
+
 def test_selection_effect_on_modified_is_reported(avo, butane, record_property):
     """Records, and deliberately does not assert, what selecting atoms does to
     the document's modified state: this is behaviour pending a product
