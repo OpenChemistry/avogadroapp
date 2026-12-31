@@ -16,7 +16,6 @@
 #include <QtCore/QHash>
 #include <QtCore/QLatin1StringView>
 #include <QtCore/QList>
-#include <QtCore/QProcess>
 #include <QtCore/QTranslator>
 #include <QtCore/QStandardPaths>
 #include <QtCore/QString>
