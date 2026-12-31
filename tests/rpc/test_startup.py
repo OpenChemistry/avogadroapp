@@ -7,6 +7,7 @@ import time
 import pytest
 
 import harness
+from test_builtins import export_after_save
 
 # The smallest CIF that Open Babel reads: one atom in a P 1 cell.
 CIF = """data_first_request
@@ -103,5 +104,5 @@ def test_open_file_while_saving(launch, stuck_obabel, butane, tmp_path, blank):
     assert read_pipe(pipe).split()[0] == ("0" if blank else "1")
     # The writer is done with: another save can start.
     second = tmp_path / "second.xyz"
-    app.call("exportFile", {"fileName": str(second)}, wait=True)
+    export_after_save(app, second)
     assert second.read_text().split()[0] == "14"
