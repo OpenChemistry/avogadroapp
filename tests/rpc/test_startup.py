@@ -2,8 +2,11 @@
 files on the command line must open however long the plugins take."""
 
 import os
+import time
 
 import pytest
+
+import harness
 
 # The smallest CIF that Open Babel reads: one atom in a P 1 cell.
 CIF = """data_first_request
@@ -40,7 +43,7 @@ def stuck_obabel(tmp_path, monkeypatch):
     """An Open Babel that never answers the format query, so the application
     has to give up on it (after 10 s) before it settles the file formats."""
     if os.name == "nt":
-        pytest.skip("uses a shell script")
+        pytest.skip("uses a shell script and a named pipe")
     script = tmp_path / "obabel"
     script.write_text("#!/bin/sh\nexec sleep 60\n")
     script.chmod(0o755)
@@ -55,3 +58,50 @@ def test_launch_files_open_without_open_babel(launch, stuck_obabel, butane, tmp_
     app = launch(str(unknown), str(butane))
     molecules = app.wait_for(lambda m: len(m) >= 1, "butane to open")
     assert [entry["formula"] for entry in molecules] == ["C4H10"]
+
+
+def read_pipe(path, timeout=10.0):
+    """Everything the application writes to the named pipe at `path`. Never
+    blocks for good, even if the writer is gone."""
+    data = b""
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+    try:
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                chunk = os.read(fd, 65536)
+            except BlockingIOError:
+                chunk = b""
+            else:
+                if not chunk and data:
+                    break  # the writer closed its end
+            data += chunk
+            if not chunk:
+                time.sleep(harness.POLL_INTERVAL)
+    finally:
+        os.close(fd)
+    return data.decode()
+
+
+@pytest.mark.parametrize("blank", [True, False], ids=["blank", "edited"])
+def test_open_file_while_saving(launch, stuck_obabel, butane, tmp_path, blank):
+    """A file that opens while a save is running leaves the save alone. The
+    save writes to a named pipe, so it lasts until the test reads the pipe. The
+    export is held until the file formats settle, which is also when the file
+    on the command line opens."""
+    pipe = tmp_path / "saved.xyz"
+    os.mkfifo(pipe)
+    app = launch(str(butane))
+    app.call("newMolecule")
+    if not blank:
+        app.data("addAtom", {"element": 6, "position": [0.0, 0.0, 0.0]})
+    app.call("exportFile", {"fileName": str(pipe)})
+    app.wait_for(lambda m: any(e["formula"] == "C4H10" for e in m), "butane to open")
+    # The document being saved is still open, even an untouched blank one.
+    assert len(app.molecules()) == 2
+
+    assert read_pipe(pipe).split()[0] == ("0" if blank else "1")
+    # The writer is done with: another save can start.
+    second = tmp_path / "second.xyz"
+    app.call("exportFile", {"fileName": str(second)}, wait=True)
+    assert second.read_text().split()[0] == "14"

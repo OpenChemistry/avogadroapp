@@ -783,7 +783,9 @@ private:
   QThread* m_fileWriteThread;
   BackgroundFileFormat* m_threadedReader;
   BackgroundFileFormat* m_threadedWriter;
-  QProgressDialog* m_progressDialog;
+  // One each, as a file can be opened while another is being saved.
+  QProgressDialog* m_readProgressDialog;
+  QProgressDialog* m_writeProgressDialog;
   QtGui::Molecule* m_fileReadMolecule;
   // Set by exportFile() when the RPC listener is waiting on an async write;
   // backgroundWriterFinished() reports back through commandCompleted().

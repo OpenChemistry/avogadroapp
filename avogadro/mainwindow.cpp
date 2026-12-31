@@ -466,10 +466,11 @@ MainWindow::MainWindow(const QStringList& fileNames, bool disableSettings,
     m_layerModel(nullptr), m_activeScenePlugin(nullptr),
     m_menuBuilder(new MenuBuilder), m_fileReadThread(nullptr),
     m_fileWriteThread(nullptr), m_threadedReader(nullptr),
-    m_threadedWriter(nullptr), m_progressDialog(nullptr),
-    m_fileReadMolecule(nullptr), m_fileToolBar(new QToolBar(this)),
-    m_toolToolBar(new QToolBar(this)), m_moleculeDirty(false), m_undo(nullptr),
-    m_redo(nullptr), m_copyImage(nullptr), m_viewFactory(new ViewFactory)
+    m_threadedWriter(nullptr), m_readProgressDialog(nullptr),
+    m_writeProgressDialog(nullptr), m_fileReadMolecule(nullptr),
+    m_fileToolBar(new QToolBar(this)), m_toolToolBar(new QToolBar(this)),
+    m_moleculeDirty(false), m_undo(nullptr), m_redo(nullptr),
+    m_copyImage(nullptr), m_viewFactory(new ViewFactory)
 #ifdef _3DCONNEXION
     ,
     m_TDxController(nullptr)
@@ -1340,11 +1341,14 @@ void MainWindow::setOpenedMolecule(Molecule* mol)
     return;
 
   // A blank document that was never touched has nothing to lose: the opened
-  // file takes its place. The dirty state is read before setMolecule() swaps
-  // it for the new molecule's.
+  // file takes its place, unless a save is still using it. The dirty state is
+  // read before setMolecule() swaps it for the new molecule's.
   Molecule* previous = m_molecule;
+  const bool beingSaved =
+    m_threadedWriter != nullptr && m_threadedWriter->molecule() == previous;
   const bool replacePrevious = previous != nullptr && previous != mol &&
-                               previous->atomCount() == 0 && !m_moleculeDirty;
+                               previous->atomCount() == 0 && !m_moleculeDirty &&
+                               !beingSaved;
 
   setMolecule(mol);
 
@@ -1600,23 +1604,23 @@ bool MainWindow::openFile(const QString& fileName, Io::FileFormat* reader)
   m_threadedReader->setFileName(fileName);
 
   // Setup a progress dialog in case file loading is slow
-  m_progressDialog = new QProgressDialog(this);
-  m_progressDialog->setRange(0, 0);
-  m_progressDialog->setValue(0);
-  m_progressDialog->setMinimumDuration(750);
-  m_progressDialog->setWindowTitle(tr("Reading File"));
-  m_progressDialog->setLabelText(
+  m_readProgressDialog = new QProgressDialog(this);
+  m_readProgressDialog->setRange(0, 0);
+  m_readProgressDialog->setValue(0);
+  m_readProgressDialog->setMinimumDuration(750);
+  m_readProgressDialog->setWindowTitle(tr("Reading File"));
+  m_readProgressDialog->setLabelText(
     tr("Opening file '%1'\nwith '%2'").arg(fileName).arg(ident));
   /// @todo Add API to abort file ops
-  m_progressDialog->setCancelButton(nullptr);
+  m_readProgressDialog->setCancelButton(nullptr);
 
   // Some readers (e.g. Generic Output) only know which program wrote the file
   // after they start parsing it, so poll for a better identifier and refresh
   // the label once it changes. The timer is a child of the dialog, so it goes
   // away with it, and the guards cover a read finishing between timeouts.
-  QPointer<QProgressDialog> dialog(m_progressDialog);
+  QPointer<QProgressDialog> dialog(m_readProgressDialog);
   QPointer<BackgroundFileFormat> backgroundReader(m_threadedReader);
-  auto* identifierTimer = new QTimer(m_progressDialog);
+  auto* identifierTimer = new QTimer(m_readProgressDialog);
   identifierTimer->setInterval(1000);
   connect(
     identifierTimer, &QTimer::timeout, this,
@@ -1644,7 +1648,7 @@ bool MainWindow::openFile(const QString& fileName, Io::FileFormat* reader)
 
   // Start the file operation
   m_fileReadThread->start();
-  m_progressDialog->show();
+  m_readProgressDialog->show();
 
   return true;
 }
@@ -1665,7 +1669,7 @@ void MainWindow::setDefaultFileDialogPath(const QString& path)
 void MainWindow::backgroundReaderFinished()
 {
   QString fileName = m_threadedReader->fileName();
-  if (m_progressDialog->wasCanceled()) {
+  if (m_readProgressDialog->wasCanceled()) {
     delete m_fileReadMolecule;
   } else if (m_threadedReader->success()) {
     const bool recovered = !fileName.isEmpty() && isAutosaveFile(fileName);
@@ -1739,9 +1743,9 @@ void MainWindow::backgroundReaderFinished()
   m_fileReadThread = nullptr;
   m_threadedReader = nullptr;
   m_fileReadMolecule = nullptr;
-  m_progressDialog->hide();
-  m_progressDialog->deleteLater();
-  m_progressDialog = nullptr;
+  m_readProgressDialog->hide();
+  m_readProgressDialog->deleteLater();
+  m_readProgressDialog = nullptr;
 
   reassignCustomElements();
 
@@ -1758,7 +1762,7 @@ bool MainWindow::backgroundWriterFinished()
     dynamic_cast<QtGui::Molecule*>(m_threadedWriter->molecule());
   bool success = false;
   QString errorMessage;
-  if (!m_progressDialog->wasCanceled()) {
+  if (!m_writeProgressDialog->wasCanceled()) {
     if (m_threadedWriter->success()) {
       statusBar()->showMessage(
         tr("Saved file %1", "%1 = filename").arg(fileName));
@@ -1789,8 +1793,8 @@ bool MainWindow::backgroundWriterFinished()
   deleteFileThread(m_fileWriteThread, m_threadedWriter);
   m_fileWriteThread = nullptr;
   m_threadedWriter = nullptr;
-  m_progressDialog->deleteLater();
-  m_progressDialog = nullptr;
+  m_writeProgressDialog->deleteLater();
+  m_writeProgressDialog = nullptr;
 
   // On successful save (or Save As) the autosave is obsolete. The next autosave
   // picks a new name, which follows the new file name.
@@ -3303,9 +3307,9 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
     return false;
   }
 
-  // Only one write can be in flight: m_threadedWriter, m_progressDialog and
-  // m_pendingExportToken are all single-slot state, so starting a second one
-  // now would strand the running thread and report its result against the
+  // Only one write can be in flight: m_threadedWriter, m_writeProgressDialog
+  // and m_pendingExportToken are all single-slot state, so starting a second
+  // one now would strand the running thread and report its result against the
   // wrong request. backgroundWriterFinished() clears the thread when it is
   // done, so this only rejects genuinely concurrent writes.
   if (m_fileWriteThread != nullptr) {
@@ -3342,24 +3346,24 @@ bool MainWindow::saveFileAs(const QString& fileName, Io::FileFormat* writer,
   m_threadedWriter->setFileName(fileName);
 
   // Setup a progress dialog in case file loading is slow
-  m_progressDialog = new QProgressDialog(this);
-  m_progressDialog->setRange(0, 0);
-  m_progressDialog->setValue(0);
-  m_progressDialog->setMinimumDuration(750);
-  m_progressDialog->setWindowTitle(tr("Saving File in Progress…"));
-  m_progressDialog->setLabelText(
+  m_writeProgressDialog = new QProgressDialog(this);
+  m_writeProgressDialog->setRange(0, 0);
+  m_writeProgressDialog->setValue(0);
+  m_writeProgressDialog->setMinimumDuration(750);
+  m_writeProgressDialog->setWindowTitle(tr("Saving File in Progress…"));
+  m_writeProgressDialog->setLabelText(
     tr("Saving file “%1”\nwith “%2”", "%1 = file name, %2 = format")
       .arg(fileName)
       .arg(ident));
   /// @todo Add API to abort file ops
-  m_progressDialog->setCancelButton(nullptr);
+  m_writeProgressDialog->setCancelButton(nullptr);
   connect(m_fileWriteThread, &QThread::started, m_threadedWriter,
           &BackgroundFileFormat::write);
   connect(m_threadedWriter, &BackgroundFileFormat::finished, m_fileWriteThread,
           &QThread::quit);
 
   // Start the file operation
-  m_progressDialog->show();
+  m_writeProgressDialog->show();
   if (async) {
     connect(m_fileWriteThread, &QThread::finished, this,
             &MainWindow::backgroundWriterFinished);
