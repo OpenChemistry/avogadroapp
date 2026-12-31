@@ -104,13 +104,14 @@ public slots:
   void markMoleculeDirty(unsigned int changes = ~0u);
 
   /**
-   * Update internal state to reflect that @a molecule is not modified.
+   * Update internal state to reflect that @a molecule is not modified, and
+   * remove its autosave.
    */
   void markMoleculeClean(QtGui::Molecule* molecule);
 
   /**
    * If @a molecule is in the state last saved (or opened), for example after an
-   * undo, mark it as not modified and remove its autosave.
+   * undo, mark it as not modified.
    */
   void markCleanIfSaved(QtGui::Molecule* molecule);
 

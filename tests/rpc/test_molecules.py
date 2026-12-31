@@ -114,17 +114,14 @@ def test_launch_with_two_files_opens_both(launch, butane, molecules_dir):
     assert all(entry["atomCount"] > 0 for entry in molecules)
 
 
-@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="needs a named pipe")
 @pytest.mark.parametrize("load_next", [False, True], ids=["close", "close-and-load"])
 @pytest.mark.parametrize("extension", ["xyz", "cjson"])
-def test_close_molecule_while_saving(avo, tmp_path, extension, load_next):
+def test_close_molecule_while_saving(avo, make_pipe, extension, load_next):
     """Closing the document that is being saved neither crashes, cuts the file
     short, nor makes the save count for another document (one loaded next may
-    get the closed one's address). The save writes to a named pipe, so it lasts
-    until the test reads the pipe."""
+    get the closed one's address)."""
     avo.load(ETHANE)
-    pipe = tmp_path / ("saved." + extension)
-    os.mkfifo(pipe)
+    pipe = make_pipe("saved." + extension)
     finish_export = avo.start_export(pipe)
     avo.call("closeMolecule", {"discard": True}, wait=True)
     if load_next:
@@ -313,13 +310,10 @@ def test_change_that_is_no_command_stays_modified(avo, butane, tmp_path):
     assert avo.data("undo")["modified"] is False
 
 
-@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="needs a named pipe")
-def test_edit_during_a_save_is_not_saved(avo, butane, tmp_path):
+def test_edit_during_a_save_is_not_saved(avo, butane, make_pipe, tmp_path):
     """The file gets the molecule as it was when the save started, and an edit
-    made since leaves the document modified. Writing to a named pipe holds the
-    save up until the test reads from it."""
-    pipe = tmp_path / "pipe.cjson"
-    os.mkfifo(pipe)
+    made since leaves the document modified."""
+    pipe = make_pipe("pipe.cjson")
     avo.call("openFile", {"fileName": str(butane)})
     before = coordinates(avo)
     finish_export = avo.start_export(pipe)
@@ -336,11 +330,9 @@ def test_edit_during_a_save_is_not_saved(avo, butane, tmp_path):
     assert avo.info()["modified"] is False
 
 
-@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="needs a named pipe")
-def test_undo_in_another_document_during_a_save(avo, butane, tmp_path):
+def test_undo_in_another_document_during_a_save(avo, butane, make_pipe, tmp_path):
     """A save holds up the saved state of its own document only."""
-    pipe = tmp_path / "pipe.cjson"
-    os.mkfifo(pipe)
+    pipe = make_pipe("pipe.cjson")
     avo.call("openFile", {"fileName": str(butane)})
     finish_export = avo.start_export(pipe)
     second = tmp_path / "second.cjson"
@@ -354,9 +346,8 @@ def test_undo_in_another_document_during_a_save(avo, butane, tmp_path):
     assert not any(entry["modified"] for entry in avo.molecules())
 
 
-@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="needs a named pipe")
 @pytest.mark.parametrize("switch", [False, True], ids=["active", "switched"])
-def test_undo_during_a_failed_save(avo, tmp_path, switch):
+def test_undo_during_a_failed_save(avo, make_pipe, tmp_path, switch):
     """An undo back to the saved state counts even if it came during a save
     elsewhere that then failed. The save fails because the test closes the pipe
     early; the molecule is big enough not to fit in the pipe's buffer."""
@@ -364,8 +355,7 @@ def test_undo_during_a_failed_save(avo, tmp_path, switch):
     atoms = ["C %.5f %.5f %.5f\n" % (uniform(0, 500), uniform(0, 500), i) for i in range(9000)]
     saved = tmp_path / "saved.xyz"
     saved.write_text("9000\n\n" + "".join(atoms))
-    pipe = tmp_path / "pipe.xyz.gz"
-    os.mkfifo(pipe)
+    pipe = make_pipe("pipe.xyz.gz")
     avo.call("openFile", {"fileName": str(saved)})
     avo.data("editDistance", {"atoms": [0, 1], "value": 2.5})
     finish_export = avo.start_export(pipe)

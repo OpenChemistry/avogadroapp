@@ -429,8 +429,9 @@ class Session:
         waits for the reply (with `wait`, for the export to end) and returns
         it. The export has a connection of its own, so the test can make other
         calls meanwhile. Only a held export may leave out `wait`."""
-        params = {"fileName": str(path), "wait": wait}
+        params = {"fileName": str(path)}
         self.steps.append({"method": "exportFile", "params": params, "wait": wait})
+        params = {**params, "wait": wait}
         request = {"jsonrpc": "2.0", "id": 0, "method": "exportFile", "params": params}
         client = connect(self.app.name, timeout=WAIT_TIMEOUT)
         client._write(json.dumps(request).encode("utf-8"))

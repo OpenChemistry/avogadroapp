@@ -155,6 +155,20 @@ def avo(request, shared_app, reproducer_dir):
         session.close()
 
 
+@pytest.fixture
+def make_pipe(tmp_path):
+    """Factory for a named pipe: a save to one lasts until the test reads it."""
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("needs a named pipe")
+
+    def _make(name):
+        path = tmp_path / name
+        os.mkfifo(path)
+        return path
+
+    return _make
+
+
 @pytest.fixture(scope="session")
 def butane(molecules_dir):
     """Path of molecules/alkanes/butane.cjson (14 atoms, C4H10)."""

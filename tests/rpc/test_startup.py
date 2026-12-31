@@ -65,13 +65,11 @@ def test_launch_files_open_without_open_babel(launch, fake_obabel, butane, tmp_p
 
 
 @pytest.mark.parametrize("blank", [True, False], ids=["blank", "edited"])
-def test_open_file_while_saving(launch, fake_obabel, butane, tmp_path, blank):
+def test_open_file_while_saving(launch, fake_obabel, butane, make_pipe, tmp_path, blank):
     """A file that opens while a save is running leaves the save alone. The
-    save writes to a named pipe, so it lasts until the test reads the pipe. The
     export is held until the file formats settle, which is also when the file
     on the command line opens."""
-    pipe = tmp_path / "saved.xyz"
-    os.mkfifo(pipe)
+    pipe = make_pipe("saved.xyz")
     settle = tmp_path / "settle"
     fake_obabel('for i in $(seq 200); do [ -e "%s" ] && exit; sleep 0.1; done' % settle)
     app = launch(str(butane))
