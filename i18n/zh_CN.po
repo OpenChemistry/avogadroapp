@@ -15,14 +15,14 @@
 # gmkeebiy <gmkeebiy@sharklasers.com>, 2025.
 # eNoWater <rf_sun@users.noreply.hosted.weblate.org>, 2026.
 # reducedradius <137701630+flytothehighest@users.noreply.github.com>, 2026.
+# Pengbo Gao <gravitylead@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: avogadro\n"
 "Report-Msgid-Bugs-To: avogadro-devel@lists.sourceforge.net\n"
-"POT-Creation-Date: 2026-11-08 07:27+0000\n"
-"PO-Revision-Date: 2026-08-03 20:23+0000\n"
-"Last-Translator: reducedradius "
-"<137701630+flytothehighest@users.noreply.github.com>\n"
+"POT-Creation-Date: 2026-12-13 14:29+0000\n"
+"PO-Revision-Date: 2026-11-28 13:51+0000\n"
+"Last-Translator: eNoWater <rf_sun@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
 "projects/avogadro/avogadroapp/zh_Hans/>\n"
 "Language: zh_CN\n"
@@ -30,57 +30,57 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 "X-Launchpad-Export-Date: 2018-04-13 16:02+0000\n"
 
-#: aboutdialog.cpp:25
+#: aboutdialog.cpp:26
 msgid "Molecular editor and visualizer"
 msgstr "分子编辑器和可视化工具"
 
 #. i18n: file: aboutdialog.ui:62
 #. i18n: ectx: property (text), widget (QLabel, versionLabel)
-#: aboutdialog.cpp:32:3
+#: aboutdialog.cpp:33:3
 msgid "Version:"
 msgstr "版本："
 
 #. i18n: file: aboutdialog.ui:117
 #. i18n: ectx: property (text), widget (QLabel, libsLabel)
-#: aboutdialog.cpp:33:9
+#: aboutdialog.cpp:34:9
 msgid "Avogadro Library Version:"
 msgstr "Avogadro 库版本："
 
 #. i18n: file: aboutdialog.ui:164
 #. i18n: ectx: property (text), widget (QLabel, qtVersionLabel)
-#: aboutdialog.cpp:34:15
+#: aboutdialog.cpp:35:15
 msgid "Qt Version:"
 msgstr "Qt 版本："
 
 #. i18n: file: aboutdialog.ui:181
 #. i18n: ectx: property (text), widget (QLabel, sslVersionLabel)
-#: aboutdialog.cpp:35:21
+#: aboutdialog.cpp:36:21
 msgid "SSL Version:"
 msgstr "SSL 版本："
 
-#: aboutdialog.cpp:46
+#: aboutdialog.cpp:47
 #, qt-format
 msgid "%1 (Diagnostic)"
-msgstr ""
+msgstr "%1（诊断 ）"
 
-#: backgroundfileformat.cpp:33 backgroundfileformat.cpp:110
+#: backgroundfileformat.cpp:34 backgroundfileformat.cpp:117
 msgid "No molecule set in BackgroundFileFormat!"
 msgstr "没有在 BackgroundFileFormat 中设置分子！"
 
-#: backgroundfileformat.cpp:36 backgroundfileformat.cpp:113
+#: backgroundfileformat.cpp:37 backgroundfileformat.cpp:120
 msgid "No file format set in BackgroundFileFormat!"
 msgstr "没有在 BackgroundFileFormat 中设置文件格式！"
 
-#: backgroundfileformat.cpp:39 backgroundfileformat.cpp:116
+#: backgroundfileformat.cpp:40 backgroundfileformat.cpp:123
 msgid "No file name set in BackgroundFileFormat!"
 msgstr "没有在 BackgroundFileFormat 中设置文件名！"
 
 #: crashreportdialog.cpp:19
 msgid "Crash Reporting"
-msgstr ""
+msgstr "崩溃报告"
 
 #: crashreportdialog.cpp:25
 msgid ""
@@ -88,6 +88,8 @@ msgid ""
 "developers when Avogadro crashes, which helps us fix crashes we cannot "
 "reproduce ourselves."
 msgstr ""
+"这是 Avogadro 的诊断构建。当 Avogadro 崩溃时，它可以向开发者发送报告，这有助"
+"于我们修复无法自行复现的崩溃。"
 
 #: crashreportdialog.cpp:36
 msgid ""
@@ -97,126 +99,131 @@ msgid ""
 "useful, but it may incidentally include fragments of what you were working "
 "on, such as part of a file name or a molecule you had open."
 msgstr ""
+"崩溃报告包含了 Avogadro 崩溃瞬间的内存快照，以及关于您的操作系统、图形驱动程"
+"序和 Avogadro 版本的详细信息，以及最近活动的日志。正是这个内存快照使报告具有"
+"参考价值，但它也可能会意外包含您正在处理的部分内容，例如文件名的一部分或您已"
+"打开的分子。"
 
 #: crashreportdialog.cpp:50
 msgid ""
 "Nothing is sent unless you agree. You can change this at any time under Help "
 "→ Crash Reporting."
 msgstr ""
+"除非您同意，否则不会发送任何内容。您可随时在 帮助 → 崩溃报告 中更改此选项。"
 
 #: crashreportdialog.cpp:61
 msgid "Send Crash Reports"
-msgstr ""
+msgstr "发送崩溃报告"
 
 #: crashreportdialog.cpp:62
 msgid "Don't Send"
-msgstr ""
+msgstr "不发送"
 
 #: crashreportdialog.cpp:65
 msgid "Send crash reports to the Avogadro developers"
-msgstr ""
-
-#: mainwindow.cpp:296
-msgid "Missing 'index' parameter."
-msgstr ""
-
-#: mainwindow.cpp:298
-msgid "'index' must be a whole number."
-msgstr ""
+msgstr "发送崩溃报告给 Avogadro 的开发者"
 
 #: mainwindow.cpp:300
+msgid "Missing 'index' parameter."
+msgstr "缺少“index”参数。"
+
+#: mainwindow.cpp:302
+msgid "'index' must be a whole number."
+msgstr "“index” 必须是整数。"
+
+#: mainwindow.cpp:304
 #, qt-format
 msgid "'index' %1 is out of range (%2 molecules are open)."
-msgstr ""
+msgstr "“index” %1 超出范围（已打开 %2 个分子）。"
 
-#: mainwindow.cpp:626
+#: mainwindow.cpp:630
 msgid "Ready…"
 msgstr "就绪…"
 
-#: mainwindow.cpp:738
+#: mainwindow.cpp:751
 msgid "Tool"
 msgstr "工具"
 
-#: mainwindow.cpp:744
+#: mainwindow.cpp:757
 msgid "Display Types"
 msgstr "显示类型"
 
-#: mainwindow.cpp:754
+#: mainwindow.cpp:767
 msgid "Display Type Settings"
 msgstr "显示设置"
 
-#: mainwindow.cpp:758
+#: mainwindow.cpp:771
 msgid "Files"
 msgstr "文件"
 
-#: mainwindow.cpp:769
+#: mainwindow.cpp:782
 msgid "Layers"
 msgstr "图层"
 
-#: mainwindow.cpp:797
+#: mainwindow.cpp:810
 msgctxt "File toolbar"
 msgid "File"
 msgstr "文件"
 
-#: mainwindow.cpp:802
+#: mainwindow.cpp:815
 msgctxt "Tools toolbar"
 msgid "Tools"
 msgstr "工具"
 
-#: mainwindow.cpp:1365
+#: mainwindow.cpp:1390
 msgid "Untitled"
 msgstr "未命名"
 
-#: mainwindow.cpp:1370
+#: mainwindow.cpp:1395
 #, qt-format
 msgctxt ""
 "window title: %1 = file name, %2 = • for modified file, %3 = Avogadro version"
 msgid "%1%2 - Avogadro %3"
 msgstr "%1%2 - Avogadro %3"
 
-#: mainwindow.cpp:1426
+#: mainwindow.cpp:1451
 msgid "Restart needed"
 msgstr "需要重启"
 
-#: mainwindow.cpp:1427
+#: mainwindow.cpp:1452
 msgid "Please restart Avogadro to use the new language."
 msgstr "请重启 Avogadro 以应用新的语言设置。"
 
-#: mainwindow.cpp:1474 mainwindow.cpp:2933
+#: mainwindow.cpp:1499 mainwindow.cpp:3113
 msgid "Chemical Markup Language"
 msgstr "化学标记语言"
 
-#: mainwindow.cpp:1475 mainwindow.cpp:2932
+#: mainwindow.cpp:1500 mainwindow.cpp:3112
 msgid "Chemical JSON"
 msgstr "化学 JSON"
 
-#: mainwindow.cpp:1481
+#: mainwindow.cpp:1506
 msgid "Open chemical file"
 msgstr "打开化学文件"
 
-#: mainwindow.cpp:1499 mainwindow.cpp:1522 mainwindow.cpp:2819
-#: mainwindow.cpp:4144
+#: mainwindow.cpp:1524 mainwindow.cpp:1547 mainwindow.cpp:2994
+#: mainwindow.cpp:4356
 msgid "Cannot open file"
 msgstr "无法打开文件"
 
-#: mainwindow.cpp:1500 mainwindow.cpp:1523 mainwindow.cpp:2820
+#: mainwindow.cpp:1525 mainwindow.cpp:1548 mainwindow.cpp:2995
 #, qt-format
 msgid "Can't open supplied file %1"
 msgstr "无法打开提供的文件 %1"
 
-#: mainwindow.cpp:1513
+#: mainwindow.cpp:1538
 msgid "Open Molecule"
 msgstr "打开分子"
 
-#: mainwindow.cpp:1536 mainwindow.cpp:2815
+#: mainwindow.cpp:1561 mainwindow.cpp:2990
 msgid "Select file reader"
 msgstr "选择文件阅读器"
 
-#: mainwindow.cpp:1571
+#: mainwindow.cpp:1596
 msgid "Reading File"
 msgstr "读取文件中"
 
-#: mainwindow.cpp:1573 mainwindow.cpp:1597
+#: mainwindow.cpp:1598 mainwindow.cpp:1622
 #, qt-format
 msgid ""
 "Opening file '%1'\n"
@@ -225,16 +232,16 @@ msgstr ""
 "使用 '%2'\n"
 "打开文件 '%1'"
 
-#: mainwindow.cpp:1685
+#: mainwindow.cpp:1710
 #, qt-format
 msgid "Molecule loaded (%1 atoms, %2 bonds)"
 msgstr "分子已加载 (%1 个原子，%2 根键)"
 
-#: mainwindow.cpp:1695
+#: mainwindow.cpp:1720
 msgid "File error"
 msgstr "文件错误"
 
-#: mainwindow.cpp:1696
+#: mainwindow.cpp:1721
 #, qt-format
 msgid ""
 "Error while reading file '%1':\n"
@@ -243,17 +250,17 @@ msgstr ""
 "读取文件 '%1' 时出错：\n"
 "%2"
 
-#: mainwindow.cpp:1729
+#: mainwindow.cpp:1754
 #, qt-format
 msgctxt "%1 = filename"
 msgid "Saved file %1"
 msgstr "保存的文件 %1"
 
-#: mainwindow.cpp:1746
+#: mainwindow.cpp:1771
 msgid "Error saving file"
 msgstr "保存文件时出错"
 
-#: mainwindow.cpp:1747
+#: mainwindow.cpp:1772
 #, qt-format
 msgctxt "%1 = file name, %2 = error message"
 msgid ""
@@ -263,19 +270,19 @@ msgstr ""
 "保存 '%1' 时出错：\n"
 "%2"
 
-#: mainwindow.cpp:1752
+#: mainwindow.cpp:1777
 msgid "The save was canceled."
-msgstr ""
+msgstr "保存已取消。"
 
-#: mainwindow.cpp:1813 mainwindow.cpp:1816
+#: mainwindow.cpp:1838 mainwindow.cpp:1841
 msgid "untitled"
 msgstr "未命名"
 
-#: mainwindow.cpp:2053
+#: mainwindow.cpp:2078
 msgid "Found Previous Avogadro Files"
 msgstr "找到了之前的 Avogadro 文件"
 
-#: mainwindow.cpp:2055
+#: mainwindow.cpp:2080
 #, qt-format
 msgid ""
 "Files from a previous version of Avogadro were found in the plugins "
@@ -287,53 +294,53 @@ msgstr ""
 "\n"
 "这些文件不再需要，可以安全地移除。"
 
-#: mainwindow.cpp:2062
+#: mainwindow.cpp:2087
 msgid "Remove Old Files"
 msgstr "删除旧文件"
 
-#: mainwindow.cpp:2063
+#: mainwindow.cpp:2088
 msgid "Keep Files"
 msgstr "保留文件"
 
-#: mainwindow.cpp:2203
+#: mainwindow.cpp:2228
 msgid "Let’s finish your setup"
 msgstr "让我们完成你的设置"
 
-#: mainwindow.cpp:2204
+#: mainwindow.cpp:2229
 msgid ""
 "Avogadro can generate input files for Gaussian, ORCA, and other "
 "computational chemistry packages."
 msgstr "Avogadro 可以生成用于 Gaussian，ORCA 等计算化学包的输入文件。"
 
-#: mainwindow.cpp:2209
+#: mainwindow.cpp:2234
 msgid "This requires setup that will download and configure Python."
 msgstr "这需要下载并配置 Python。"
 
-#: mainwindow.cpp:2211
+#: mainwindow.cpp:2236
 msgid "This requires setup to configure a Python environment."
 msgstr "这需要配置 Python 环境。"
 
-#: mainwindow.cpp:2215
+#: mainwindow.cpp:2240
 msgid "This may require an Internet connection."
 msgstr "这可能需要网络连接。"
 
-#: mainwindow.cpp:2217
+#: mainwindow.cpp:2242
 msgid "Install updated plugins?"
 msgstr "安装更新的插件？"
 
-#: mainwindow.cpp:2218
+#: mainwindow.cpp:2243
 msgid "The following plugins are available:"
 msgstr "以下插件可用："
 
-#: mainwindow.cpp:2219
+#: mainwindow.cpp:2244
 msgid "Would you like to update them?"
-msgstr ""
+msgstr "您想更新它们吗？"
 
-#: mainwindow.cpp:2257
+#: mainwindow.cpp:2282
 msgid "Recover Autosaved Files"
 msgstr "恢复自动保存的文件"
 
-#: mainwindow.cpp:2258
+#: mainwindow.cpp:2283
 msgid ""
 "Autosave files were found from a previous session.\n"
 "Would you like to recover them?"
@@ -341,15 +348,15 @@ msgstr ""
 "找到了上次会话中自动保存的文件。\n"
 "恢复它们吗？"
 
-#: mainwindow.cpp:2322 mainwindow.cpp:2327
+#: mainwindow.cpp:2347 mainwindow.cpp:2352
 msgid "Unknown error"
 msgstr "未知错误"
 
-#: mainwindow.cpp:2325
+#: mainwindow.cpp:2350
 msgid "Error: Failed to initialize OpenGL context"
 msgstr "错误：初始化 OpenGL 上下文失败"
 
-#: mainwindow.cpp:2326
+#: mainwindow.cpp:2351
 #, qt-format
 msgid ""
 "OpenGL 4.0 or greater required, exiting.\n"
@@ -360,61 +367,71 @@ msgstr ""
 "\n"
 "%1"
 
-#: mainwindow.cpp:2380
+#: mainwindow.cpp:2405
 msgid "Missing 'layer' parameter."
-msgstr ""
+msgstr "缺少 “layer” 参数。"
 
-#: mainwindow.cpp:2383
+#: mainwindow.cpp:2408
 msgid "'layer' must be a whole number."
-msgstr ""
+msgstr "“layer”必须是一个整数。"
 
-#: mainwindow.cpp:2386
+#: mainwindow.cpp:2411
 #, qt-format
 msgid "'layer' %1 is out of range."
-msgstr ""
+msgstr "“layer” %1 超出范围。"
 
-#: mainwindow.cpp:2509
+#: mainwindow.cpp:2698
 #, qt-format
 msgctxt "settings for a particular display type like wireframe"
 msgid "%1 Settings"
 msgstr "%1 设置"
 
-#: mainwindow.cpp:2753
-msgid "Common image formats"
-msgstr "常见图像格式"
+#: mainwindow.cpp:2829 rpclistener.cpp:687
+msgid "There is no active 3D view to render."
+msgstr "没有活动的3D试图可供渲染。"
 
-#: mainwindow.cpp:2755
-msgid "All files"
-msgstr "所有文件"
-
-#: mainwindow.cpp:2755
-msgid "BMP"
-msgstr "BMP"
-
-#: mainwindow.cpp:2756
+#: mainwindow.cpp:2859
 msgid "PNG"
 msgstr "PNG"
 
-#: mainwindow.cpp:2756
+#: mainwindow.cpp:2865
+msgid "Common image formats"
+msgstr "常见图像格式"
+
+#: mainwindow.cpp:2867
+msgid "All files"
+msgstr "所有文件"
+
+#: mainwindow.cpp:2867
+msgid "BMP"
+msgstr "BMP"
+
+#: mainwindow.cpp:2868
 msgid "JPEG"
 msgstr "JPEG"
 
-#: mainwindow.cpp:2765
+#: mainwindow.cpp:2894
 msgid "Export Bitmap Graphics"
 msgstr "导出位图图形"
 
 #. i18n: file: mainwindow.ui:14
 #. i18n: ectx: property (windowTitle), widget (QMainWindow, MainWindow)
-#: mainwindow.cpp:2783 mainwindow.cpp:2905 mainwindow.cpp:3856:34
+#: mainwindow.cpp:2935 mainwindow.cpp:2960 mainwindow.cpp:3082
+#: mainwindow.cpp:3194 mainwindow.cpp:4068:34
 msgid "Avogadro"
 msgstr "Avogadro"
 
-#: mainwindow.cpp:2784
+#: mainwindow.cpp:2936
+#, qt-format
+msgid "Cannot render the image: %1"
+msgstr "无法渲染此图像：%1"
+
+#: mainwindow.cpp:2961
 #, qt-format
 msgid "Cannot save file %1."
 msgstr "无法保存文件 %1。"
 
-#: mainwindow.cpp:2906
+#: mainwindow.cpp:3083
 msgid ""
 "This file was imported from a non-standard format which may not be able to "
 "write all of the information in the molecule.\n"
@@ -425,23 +442,33 @@ msgstr ""
 "\n"
 "导出为当前格式，还是标准格式？"
 
-#: mainwindow.cpp:2913
+#: mainwindow.cpp:3090
 msgid "Export"
 msgstr "导出"
 
-#: mainwindow.cpp:2938
+#: mainwindow.cpp:3118
 msgid "Save chemical file"
 msgstr "保存化学文件"
 
-#: mainwindow.cpp:2983
+#: mainwindow.cpp:3168
 msgid "Export Molecule"
 msgstr "导出分子"
 
-#: mainwindow.cpp:3104
+#: mainwindow.cpp:3195
+msgid "Atoms on hidden layers will not be saved in this format."
+msgstr ""
+
+#: mainwindow.cpp:3197
+msgid ""
+"Only Chemical JSON (.cjson) keeps hidden layers. Show the layers first to "
+"include their atoms, or save as Chemical JSON."
+msgstr ""
+
+#: mainwindow.cpp:3327
 msgid "Saving File in Progress…"
 msgstr "正在保存文件…"
 
-#: mainwindow.cpp:3106
+#: mainwindow.cpp:3329
 #, qt-format
 msgctxt "%1 = file name, %2 = format"
 msgid ""
@@ -451,43 +478,43 @@ msgstr ""
 "以 “ %2” 扩展名\n"
 "保存文件 “ %1”"
 
-#: mainwindow.cpp:3243
+#: mainwindow.cpp:3462
 #, qt-format
 msgid "&Undo %1"
 msgstr "撤销(&U) %1"
 
 #. i18n: file: mainwindow.ui:194
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3246 mainwindow.cpp:3523:118
+#: mainwindow.cpp:3465 mainwindow.cpp:3737:118
 msgid "&Undo"
 msgstr "撤销(&U)"
 
-#: mainwindow.cpp:3251
+#: mainwindow.cpp:3470
 #, qt-format
 msgid "&Redo %1"
 msgstr "重做(&R) %1"
 
 #. i18n: file: mainwindow.ui:206
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3254 mainwindow.cpp:3531:124
+#: mainwindow.cpp:3473 mainwindow.cpp:3745:124
 msgid "&Redo"
 msgstr "重做(&R)"
 
-#: mainwindow.cpp:3379
+#: mainwindow.cpp:3593
 msgid "&Testing"
 msgstr "测试(&T)"
 
-#: mainwindow.cpp:3381
+#: mainwindow.cpp:3595
 msgid "&Record Test…"
 msgstr "录制测试(&R)…"
 
-#: mainwindow.cpp:3384
+#: mainwindow.cpp:3598
 msgid "&Play Test…"
 msgstr "播放测试(&P)…"
 
 #. i18n: file: mainwindow.ui:32
 #. i18n: ectx: property (title), widget (QMenu, menuFile)
-#: mainwindow.cpp:3393 menubuilder.cpp:114:37
+#: mainwindow.cpp:3607 menubuilder.cpp:114:37
 msgid "&File"
 msgstr "文件(&F)"
 
@@ -495,13 +522,13 @@ msgstr "文件(&F)"
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #. i18n: file: mainwindow.ui:129
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3395:76 rc.cpp:82
+#: mainwindow.cpp:3609:76 rc.cpp:82
 msgid "&New"
 msgstr "新建(&N)"
 
 #. i18n: file: mainwindow.ui:82
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3410:52
+#: mainwindow.cpp:3624:52
 msgid "&Open…"
 msgstr "打开(&O)…"
 
@@ -509,7 +536,7 @@ msgstr "打开(&O)…"
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #. i18n: file: mainwindow.ui:142
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3424:85 rc.cpp:91
+#: mainwindow.cpp:3638:85 rc.cpp:91
 msgid "&Close"
 msgstr "关闭(&C)"
 
@@ -517,35 +544,35 @@ msgstr "关闭(&C)"
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #. i18n: file: mainwindow.ui:155
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3437:94 rc.cpp:100
+#: mainwindow.cpp:3651:94 rc.cpp:100
 msgid "&Save"
 msgstr "保存(&S)"
 
 #. i18n: file: mainwindow.ui:160
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3449:103
+#: mainwindow.cpp:3663:103
 msgid "Save &As…"
 msgstr "另存为(&A)…"
 
 #. i18n: file: mainwindow.ui:328
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3462:196
+#: mainwindow.cpp:3676:196
 msgid "&Export"
 msgstr "导出(&E)"
 
-#: mainwindow.cpp:3463
+#: mainwindow.cpp:3677
 msgid "&Molecule…"
 msgstr "分子(&M)…"
 
-#: mainwindow.cpp:3470
+#: mainwindow.cpp:3684
 msgid "Export Molecule…"
 msgstr "导出分子…"
 
-#: mainwindow.cpp:3477
+#: mainwindow.cpp:3691
 msgid "&Graphics…"
 msgstr "图形(&G)…"
 
-#: mainwindow.cpp:3484
+#: mainwindow.cpp:3698
 msgid "Export Graphics…"
 msgstr "导出图像…"
 
@@ -553,227 +580,227 @@ msgstr "导出图像…"
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #. i18n: file: mainwindow.ui:106
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3492:61 rc.cpp:67
+#: mainwindow.cpp:3706:61 rc.cpp:67
 msgid "&Quit"
 msgstr "退出(&Q)"
 
 #. i18n: file: mainwindow.ui:318
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3502:190
+#: mainwindow.cpp:3716:190
 msgid "Open Recent"
 msgstr "打开最近文件"
 
-#: mainwindow.cpp:3516
+#: mainwindow.cpp:3730
 msgid "No recent files"
 msgstr "无最近文件"
 
 #. i18n: file: mainwindow.ui:59
 #. i18n: ectx: property (title), widget (QMenu, menuEdit)
-#: mainwindow.cpp:3522 menubuilder.cpp:114:46
+#: mainwindow.cpp:3736 menubuilder.cpp:114:46
 msgid "&Edit"
 msgstr "编辑(&E)"
 
-#: mainwindow.cpp:3539
+#: mainwindow.cpp:3753
 msgid "&Copy Graphics"
 msgstr "复制图形(&C)"
 
-#: mainwindow.cpp:3543
+#: mainwindow.cpp:3757
 msgid "Ctrl+Alt+C"
 msgstr "Ctrl+Alt+C"
 
 #. i18n: file: mainwindow.ui:54
 #. i18n: ectx: property (title), widget (QMenu, menuView)
-#: mainwindow.cpp:3556 menubuilder.cpp:114:43
+#: mainwindow.cpp:3770 menubuilder.cpp:114:43
 msgid "&View"
 msgstr "视图(&V)"
 
-#: mainwindow.cpp:3557
+#: mainwindow.cpp:3771
 msgid "Set Background Color…"
 msgstr "设置背景颜色…"
 
-#: mainwindow.cpp:3561
+#: mainwindow.cpp:3775
 msgid "Rendering…"
 msgstr "渲染选项…"
 
-#: mainwindow.cpp:3569
+#: mainwindow.cpp:3783
 msgid "Projection"
 msgstr "投影方法"
 
-#: mainwindow.cpp:3570
+#: mainwindow.cpp:3784
 msgid "Perspective"
 msgstr "透视"
 
-#: mainwindow.cpp:3577
+#: mainwindow.cpp:3791
 msgid "Orthographic"
 msgstr "正交"
 
-#: mainwindow.cpp:3596
+#: mainwindow.cpp:3810
 msgid "&Extensions"
 msgstr "扩展(&E)"
 
-#: mainwindow.cpp:3598
+#: mainwindow.cpp:3812
 msgid "User Interface Language…"
 msgstr "用户界面语言…"
 
-#: mainwindow.cpp:3602
+#: mainwindow.cpp:3816
 msgid "&Periodic Table…"
 msgstr "元素周期表(&P)…"
 
-#: mainwindow.cpp:3608 menubuilder.cpp:118
+#: mainwindow.cpp:3822 menubuilder.cpp:118
 msgid "&Help"
 msgstr "帮助(&H)"
 
 #. i18n: file: mainwindow.ui:182
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3609:115
+#: mainwindow.cpp:3823:115
 msgid "&About"
 msgstr "关于(&A)"
 
-#: mainwindow.cpp:3614
+#: mainwindow.cpp:3828
 msgid "&Discussion Forum"
 msgstr "论坛(&D)"
 
-#: mainwindow.cpp:3618
+#: mainwindow.cpp:3832
 msgid "&Avogadro Website"
 msgstr "&Avogadro 网站"
 
-#: mainwindow.cpp:3622
+#: mainwindow.cpp:3836
 msgid "&Report a Bug"
 msgstr "报告问题(&R)"
 
-#: mainwindow.cpp:3629
+#: mainwindow.cpp:3843
 msgid "&Crash Reporting…"
-msgstr ""
+msgstr "崩溃报告…"
 
-#: mainwindow.cpp:3635
+#: mainwindow.cpp:3849
 msgid "&Suggest a Feature"
 msgstr "功能建议(&S)"
 
-#: mainwindow.cpp:3708
+#: mainwindow.cpp:3922
 msgid "System Language"
 msgstr "系统语言"
 
-#: mainwindow.cpp:3716
+#: mainwindow.cpp:3930
 msgid "Language"
 msgstr "语言"
 
-#: mainwindow.cpp:3716
+#: mainwindow.cpp:3930
 msgid "User Interface Language:"
 msgstr "用户界面语言："
 
-#: mainwindow.cpp:3841
+#: mainwindow.cpp:4053
 #, qt-format
 msgid "All supported formats (%1);;All files (*);;"
 msgstr "所有受支持格式 (%1);;所有文件 (*);;"
 
-#: mainwindow.cpp:3857
+#: mainwindow.cpp:4069
 msgid "Do you want to save the changes to the document?"
 msgstr "要保存对文档的更改吗？"
 
-#: mainwindow.cpp:3865
+#: mainwindow.cpp:4077
 msgid "Your changes will be lost if you don't save them."
 msgstr "如果不保存，您的更改将丢失。"
 
-#: mainwindow.cpp:3870
+#: mainwindow.cpp:4082
 msgctxt "Save"
 msgid "Ctrl+S"
 msgstr "Ctrl+S"
 
-#: mainwindow.cpp:3872
+#: mainwindow.cpp:4084
 msgctxt "Discard"
 msgid "Ctrl+D"
 msgstr "Ctrl+D"
 
-#: mainwindow.cpp:3959
+#: mainwindow.cpp:4171
 msgid "Network Download Failed"
 msgstr "网络下载失败"
 
-#: mainwindow.cpp:3960
+#: mainwindow.cpp:4172
 msgid "Network timeout or other error."
 msgstr "网络超时或发生其它错误。"
 
-#: mainwindow.cpp:4047
+#: mainwindow.cpp:4259
 #, qt-format
 msgid "Your version: %1"
 msgstr "当前版本： %1"
 
-#: mainwindow.cpp:4048
+#: mainwindow.cpp:4260
 #, qt-format
 msgid "New version: %1"
 msgstr "新版本：%1"
 
-#: mainwindow.cpp:4050
+#: mainwindow.cpp:4262
 msgid "An update is available, do you want to download it now?\n"
 msgstr "有可用更新，您要立即下载吗？\n"
 
-#: mainwindow.cpp:4052
+#: mainwindow.cpp:4264
 msgid "Version Update"
 msgstr "版本更新"
 
-#: mainwindow.cpp:4110
+#: mainwindow.cpp:4322
 #, qt-format
 msgid "Error while loading the “%1” file format."
 msgstr "加载“%1”文件格式时出错。"
 
-#: mainwindow.cpp:4135
+#: mainwindow.cpp:4347
 msgid "Select file format"
 msgstr "选择文件格式"
 
-#: mainwindow.cpp:4145 mainwindow.cpp:4162
+#: mainwindow.cpp:4357 mainwindow.cpp:4374
 #, qt-format
 msgid "Avogadro cannot open “%1”."
 msgstr "Avogadro 无法打开 “%1”。"
 
-#: mainwindow.cpp:4161
+#: mainwindow.cpp:4373
 msgid "Cannot open files"
 msgstr "无法打开文件"
 
-#: mainwindow.cpp:4346
+#: mainwindow.cpp:4558
 msgid "The plugin was unloaded."
-msgstr ""
+msgstr "插件未加载。"
 
-#: mainwindow.cpp:4394 mainwindow.cpp:4413 mainwindow.cpp:4436
-#: mainwindow.cpp:4455 mainwindow.cpp:4483 rpclistener.cpp:650
+#: mainwindow.cpp:4606 mainwindow.cpp:4625 mainwindow.cpp:4648
+#: mainwindow.cpp:4667 mainwindow.cpp:4695 rpclistener.cpp:655
 msgid "No molecule is open."
-msgstr ""
+msgstr "未打开分子。"
 
-#: mainwindow.cpp:4423
+#: mainwindow.cpp:4635
 msgid "Cannot remove the last remaining layer."
-msgstr ""
+msgstr "无法移除最后一个图层。"
 
-#: mainwindow.cpp:4467
+#: mainwindow.cpp:4679
 msgid "'visible' must be true or false."
-msgstr ""
+msgstr "“visible” 必须为 true 或 false。"
 
-#: mainwindow.cpp:4495
+#: mainwindow.cpp:4707
 msgid "'locked' must be true or false."
-msgstr ""
+msgstr "“locked” 必须为 true 或 false。"
 
-#: mainwindow.cpp:4545
+#: mainwindow.cpp:4757
 msgid ""
 "The molecule has unsaved changes; pass discard: true to close it anyway."
-msgstr ""
+msgstr "该分子存在未保存的更改；传入 discard: true 仍可将其关闭。"
 
-#: mainwindow.cpp:4562
+#: mainwindow.cpp:4774
 msgid "There is nothing to undo."
-msgstr ""
+msgstr "没有可撤销的操作。"
 
-#: mainwindow.cpp:4563
+#: mainwindow.cpp:4775
 msgid "There is nothing to redo."
-msgstr ""
+msgstr "没有可恢复的操作。"
 
-#: mainwindow.cpp:4578
+#: mainwindow.cpp:4790
 msgid "There is no active view."
-msgstr ""
+msgstr "没有活动的视图。"
 
-#: mainwindow.cpp:4592
+#: mainwindow.cpp:4804
 #, qt-format
 msgid "Unknown tool '%1'."
-msgstr ""
+msgstr "未知工具 “%1”。"
 
-#: mainwindow.cpp:4618
+#: mainwindow.cpp:4830
 msgid "No molecule"
-msgstr ""
+msgstr "无分子"
 
 #. i18n: file: mainwindow.ui:49
 #. i18n: ectx: property (title), widget (QMenu, menuBuild)
@@ -795,87 +822,103 @@ msgstr "设置(&T)"
 msgid "&Window"
 msgstr "窗口(&W)"
 
-#: rpclistener.cpp:291
+#: rpclistener.cpp:296
 msgid "Avogadro is shutting down."
-msgstr ""
+msgstr "Avogadro正在关闭中。"
 
-#: rpclistener.cpp:679
-msgid "renderImage requires both width and height, or neither."
-msgstr ""
-
-#: rpclistener.cpp:704
-msgid "Could not render the current view."
-msgstr ""
+#: rpclistener.cpp:703
+#, qt-format
+msgid "%1 must be a whole number from %2 to %3."
+msgstr "%1 必须是从 %2 到 %3 的整数。"
 
 #: rpclistener.cpp:732
-msgid "Could not encode the render as PNG."
-msgstr ""
+#, qt-format
+msgid ""
+"The %1 derived from the view's aspect ratio, %2, is outside the range 1 to "
+"%3."
+msgstr "基于视图宽高比 %2 得出的 %1 超出范围 1 至 %3。"
 
-#: rpclistener.cpp:773
+#: rpclistener.cpp:734
+msgid "height"
+msgstr "高度"
+
+#: rpclistener.cpp:734
+msgid "width"
+msgstr "宽度"
+
+#: rpclistener.cpp:766
+msgid "Could not render the current view."
+msgstr "无法渲染当前视图。"
+
+#: rpclistener.cpp:795
+msgid "Could not encode the render as PNG."
+msgstr "无法将渲染内容编码为 PNG。"
+
+#: rpclistener.cpp:836
 #, qt-format
 msgid "%1 needs a \"target\" string."
-msgstr ""
+msgstr "%1 需要一个目标字符串。"
 
-#: rpclistener.cpp:783
+#: rpclistener.cpp:846
 msgid "highlightTarget's callout must be a string."
 msgstr ""
 
-#: rpclistener.cpp:831 rpclistener.cpp:842
+#: rpclistener.cpp:894 rpclistener.cpp:905
 msgid "No active view."
-msgstr ""
+msgstr "无活动的视图。"
 
-#: rpclistener.cpp:852
+#: rpclistener.cpp:915
 msgid "setCamera's modelView must be exactly 16 numbers, in row-major order."
 msgstr ""
 
-#: rpclistener.cpp:916 rpclistener.cpp:992
+#: rpclistener.cpp:979 rpclistener.cpp:1055
 msgid "The command failed."
-msgstr ""
+msgstr "操作执行失败。"
 
-#: rpclistener.cpp:922
+#: rpclistener.cpp:985
 msgid "That plugin is already running a command."
-msgstr ""
+msgstr "该插件已在执行命令。"
 
-#: rpclistener.cpp:954
+#: rpclistener.cpp:1017
 msgid "The command timed out."
-msgstr ""
+msgstr "指令超时。"
 
-#: targetregistry.cpp:517
+#: targetregistry.cpp:518
 msgid "3D view"
-msgstr ""
+msgstr "3D 视图"
 
-#: targetregistry.cpp:523
+#: targetregistry.cpp:524
 msgid "The 3D view is not showing."
-msgstr ""
+msgstr "3D试图未显示。"
 
-#: targetregistry.cpp:534
+#: targetregistry.cpp:535
 msgid "\"tool\" reports the active tool; it has nothing to outline."
 msgstr ""
 
-#: targetregistry.cpp:573
+#: targetregistry.cpp:574
 msgid "The tool bar button is not showing."
-msgstr ""
+msgstr "工具栏按钮未显示。"
 
-#: targetregistry.cpp:621
+#: targetregistry.cpp:622
 msgid "The Draw tool's settings are not showing. Choose the Draw tool first."
-msgstr ""
+msgstr "未显示绘制工具的设置，请先选择“绘制”工具。"
 
-#: targetregistry.cpp:821
+#: targetregistry.cpp:822
 #, qt-format
 msgid "Unknown UI target \"%1\"."
-msgstr ""
+msgstr "未知UI 目标“%1”。"
 
-#: targetregistry.cpp:837
+#: targetregistry.cpp:838
 #, qt-format
 msgid "UI target \"%1\" is not available."
-msgstr ""
+msgstr "UI 目标“%1”不可用。"
 
-#: targetregistry.cpp:840
+#: targetregistry.cpp:841
 #, qt-format
 msgid "UI target \"%1\" is not visible."
-msgstr ""
+msgstr "UI 目标“%1”不可见。"
 
-#: targetregistry.cpp:908
+#: targetregistry.cpp:909
 msgid "There is no window to draw on."
 msgstr ""
 
@@ -1105,103 +1148,103 @@ msgstr "启用环境光遮蔽阴影"
 msgid "Ambient Occlusion:"
 msgstr "环境光遮蔽："
 
-#. i18n: file: renderingdialog.ui:43
+#. i18n: file: renderingdialog.ui:46
 #. i18n: ectx: property (text), widget (QCheckBox, aoEnableCheckBox)
-#. i18n: file: renderingdialog.ui:108
+#. i18n: file: renderingdialog.ui:114
 #. i18n: ectx: property (text), widget (QCheckBox, edEnableCheckBox)
-#. i18n: file: renderingdialog.ui:193
+#. i18n: file: renderingdialog.ui:208
 #. i18n: ectx: property (text), widget (QCheckBox, fogEnableCheckBox)
-#. i18n: file: renderingdialog.ui:295
+#. i18n: file: renderingdialog.ui:319
 #. i18n: ectx: property (text), widget (QCheckBox, dofEnableCheckBox)
 msgid "Enable"
 msgstr "启用"
 
-#. i18n: file: renderingdialog.ui:85
+#. i18n: file: renderingdialog.ui:88
 #. i18n: ectx: property (toolTip), widget (QLabel, shadow_label)
 msgid "Strength of the ambient shadows"
 msgstr "环境光阴影强度"
 
-#. i18n: file: renderingdialog.ui:88
+#. i18n: file: renderingdialog.ui:91
 #. i18n: ectx: property (text), widget (QLabel, shadow_label)
 msgid "Shadow Strength:"
 msgstr "阴影强度："
 
-#. i18n: file: renderingdialog.ui:130
+#. i18n: file: renderingdialog.ui:136
 #. i18n: ectx: property (toolTip), widget (QLabel, edgeStrength_label)
 msgid "Thickness of the outline, in pixels"
-msgstr ""
+msgstr "轮廓粗细（单位：像素）"
 
-#. i18n: file: renderingdialog.ui:133
+#. i18n: file: renderingdialog.ui:139
 #. i18n: ectx: property (text), widget (QLabel, edgeStrength_label)
 msgid "Outline Width:"
-msgstr ""
+msgstr "轮廓宽度："
 
-#. i18n: file: renderingdialog.ui:160
+#. i18n: file: renderingdialog.ui:169
 #. i18n: ectx: property (toolTip), widget (QLabel, edgeOutline_label)
 msgid "Add an outline to edge atoms"
 msgstr "为边缘原子添加轮廓线"
 
-#. i18n: file: renderingdialog.ui:163
+#. i18n: file: renderingdialog.ui:172
 #. i18n: ectx: property (text), widget (QLabel, edgeOutline_label)
 msgid "Edge Outline:"
 msgstr "边缘轮廓："
 
-#. i18n: file: renderingdialog.ui:181
+#. i18n: file: renderingdialog.ui:193
 #. i18n: ectx: property (toolTip), widget (QLabel, enableFog_label)
 msgid "Fog effect for depth cue"
 msgstr "用于提示深度的雾化效果"
 
-#. i18n: file: renderingdialog.ui:184
+#. i18n: file: renderingdialog.ui:196
 #. i18n: ectx: property (text), widget (QLabel, enableFog_label)
 msgid "Fog:"
 msgstr "雾化："
 
-#. i18n: file: renderingdialog.ui:215
+#. i18n: file: renderingdialog.ui:230
 #. i18n: ectx: property (text), widget (QLabel, fogStrength_label)
 msgid "Fog Strength:"
 msgstr "雾化强度："
 
-#. i18n: file: renderingdialog.ui:245
+#. i18n: file: renderingdialog.ui:263
 #. i18n: ectx: property (text), widget (QLabel, fogPosition_label)
 msgid "Fog Position:"
 msgstr "雾化位置："
 
-#. i18n: file: renderingdialog.ui:283
+#. i18n: file: renderingdialog.ui:304
 #. i18n: ectx: property (toolTip), widget (QLabel, depthBlurEnable_label)
 msgid "Add a depth blur"
 msgstr "添加深度模糊"
 
-#. i18n: file: renderingdialog.ui:286
+#. i18n: file: renderingdialog.ui:307
 #. i18n: ectx: property (text), widget (QLabel, depthBlurEnable_label)
 msgid "Depth Blur:"
 msgstr "深度模糊："
 
-#. i18n: file: renderingdialog.ui:317
+#. i18n: file: renderingdialog.ui:341
 #. i18n: ectx: property (toolTip), widget (QLabel, blurStrength_label)
 msgid "Strength of the depth blur"
 msgstr "深度虚化的强度"
 
-#. i18n: file: renderingdialog.ui:320
+#. i18n: file: renderingdialog.ui:344
 #. i18n: ectx: property (text), widget (QLabel, blurStrength_label)
 msgid "Blur Strength :"
 msgstr "虚化强度："
 
-#. i18n: file: renderingdialog.ui:347
+#. i18n: file: renderingdialog.ui:374
 #. i18n: ectx: property (toolTip), widget (QLabel, blurPosition_label)
 msgid "Position of the depth blur"
 msgstr "深度虚化的位置"
 
-#. i18n: file: renderingdialog.ui:350
+#. i18n: file: renderingdialog.ui:377
 #. i18n: ectx: property (text), widget (QLabel, blurPosition_label)
 msgid "Blur Position:"
 msgstr "虚化位置："
 
-#. i18n: file: renderingdialog.ui:384
+#. i18n: file: renderingdialog.ui:414
 #. i18n: ectx: property (text), widget (QPushButton, saveButton)
 msgid "Save"
 msgstr "保存"
 
-#. i18n: file: renderingdialog.ui:404
+#. i18n: file: renderingdialog.ui:434
 #. i18n: ectx: property (text), widget (QPushButton, closeButton)
 msgid "Close"
 msgstr "关闭"

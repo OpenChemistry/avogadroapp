@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: avogadro\n"
 "Report-Msgid-Bugs-To: avogadro-devel@lists.sourceforge.net\n"
-"POT-Creation-Date: 2026-11-08 07:27+0000\n"
+"POT-Creation-Date: 2026-12-13 14:29+0000\n"
 "PO-Revision-Date: 2026-03-11 10:09+0000\n"
 "Last-Translator: Eisuke Kawashima <e.kawaschima+weblate@gmail.com>\n"
 "Language-Team: Serbian <https://hosted.weblate.org/projects/avogadro/"
@@ -23,48 +23,48 @@ msgstr ""
 "X-Generator: Weblate 5.17-dev\n"
 "X-Launchpad-Export-Date: 2018-04-13 16:02+0000\n"
 
-#: aboutdialog.cpp:25
+#: aboutdialog.cpp:26
 msgid "Molecular editor and visualizer"
 msgstr ""
 
 #. i18n: file: aboutdialog.ui:62
 #. i18n: ectx: property (text), widget (QLabel, versionLabel)
-#: aboutdialog.cpp:32:3
+#: aboutdialog.cpp:33:3
 msgid "Version:"
 msgstr "Издање:"
 
 #. i18n: file: aboutdialog.ui:117
 #. i18n: ectx: property (text), widget (QLabel, libsLabel)
-#: aboutdialog.cpp:33:9
+#: aboutdialog.cpp:34:9
 msgid "Avogadro Library Version:"
 msgstr "Верзија библиотеке Авогадро:"
 
 #. i18n: file: aboutdialog.ui:164
 #. i18n: ectx: property (text), widget (QLabel, qtVersionLabel)
-#: aboutdialog.cpp:34:15
+#: aboutdialog.cpp:35:15
 msgid "Qt Version:"
 msgstr ""
 
 #. i18n: file: aboutdialog.ui:181
 #. i18n: ectx: property (text), widget (QLabel, sslVersionLabel)
-#: aboutdialog.cpp:35:21
+#: aboutdialog.cpp:36:21
 msgid "SSL Version:"
 msgstr "ССЛ верзија:"
 
-#: aboutdialog.cpp:46
+#: aboutdialog.cpp:47
 #, qt-format
 msgid "%1 (Diagnostic)"
 msgstr ""
 
-#: backgroundfileformat.cpp:33 backgroundfileformat.cpp:110
+#: backgroundfileformat.cpp:34 backgroundfileformat.cpp:117
 msgid "No molecule set in BackgroundFileFormat!"
 msgstr "Nijedan molekul nije postavljen u BackgroundFileFormat -u!"
 
-#: backgroundfileformat.cpp:36 backgroundfileformat.cpp:113
+#: backgroundfileformat.cpp:37 backgroundfileformat.cpp:120
 msgid "No file format set in BackgroundFileFormat!"
 msgstr ""
 
-#: backgroundfileformat.cpp:39 backgroundfileformat.cpp:116
+#: backgroundfileformat.cpp:40 backgroundfileformat.cpp:123
 msgid "No file name set in BackgroundFileFormat!"
 msgstr "U BackgroundFileFormat -u nije postavljeno ime datoteke!"
 
@@ -106,108 +106,108 @@ msgstr ""
 msgid "Send crash reports to the Avogadro developers"
 msgstr ""
 
-#: mainwindow.cpp:296
+#: mainwindow.cpp:300
 msgid "Missing 'index' parameter."
 msgstr ""
 
-#: mainwindow.cpp:298
+#: mainwindow.cpp:302
 msgid "'index' must be a whole number."
 msgstr ""
 
-#: mainwindow.cpp:300
+#: mainwindow.cpp:304
 #, qt-format
 msgid "'index' %1 is out of range (%2 molecules are open)."
 msgstr ""
 
-#: mainwindow.cpp:626
+#: mainwindow.cpp:630
 #, fuzzy
 msgid "Ready…"
 msgstr "Спреман…"
 
-#: mainwindow.cpp:738
+#: mainwindow.cpp:751
 msgid "Tool"
 msgstr "Алатка"
 
-#: mainwindow.cpp:744
+#: mainwindow.cpp:757
 msgid "Display Types"
 msgstr "Врсте приказа"
 
-#: mainwindow.cpp:754
+#: mainwindow.cpp:767
 msgid "Display Type Settings"
 msgstr ""
 
-#: mainwindow.cpp:758
+#: mainwindow.cpp:771
 msgid "Files"
 msgstr ""
 
-#: mainwindow.cpp:769
+#: mainwindow.cpp:782
 msgid "Layers"
 msgstr ""
 
-#: mainwindow.cpp:797
+#: mainwindow.cpp:810
 msgctxt "File toolbar"
 msgid "File"
 msgstr "Датотека"
 
-#: mainwindow.cpp:802
+#: mainwindow.cpp:815
 msgctxt "Tools toolbar"
 msgid "Tools"
 msgstr "Алати"
 
-#: mainwindow.cpp:1365
+#: mainwindow.cpp:1390
 msgid "Untitled"
 msgstr "Bez naslova"
 
-#: mainwindow.cpp:1370
+#: mainwindow.cpp:1395
 #, fuzzy, qt-format
 msgctxt ""
 "window title: %1 = file name, %2 = • for modified file, %3 = Avogadro version"
 msgid "%1%2 - Avogadro %3"
 msgstr "%1%2 – Авогадро %3"
 
-#: mainwindow.cpp:1426
+#: mainwindow.cpp:1451
 msgid "Restart needed"
 msgstr ""
 
-#: mainwindow.cpp:1427
+#: mainwindow.cpp:1452
 msgid "Please restart Avogadro to use the new language."
 msgstr ""
 
-#: mainwindow.cpp:1474 mainwindow.cpp:2933
+#: mainwindow.cpp:1499 mainwindow.cpp:3113
 msgid "Chemical Markup Language"
 msgstr "Обележивачки језик хемије"
 
-#: mainwindow.cpp:1475 mainwindow.cpp:2932
+#: mainwindow.cpp:1500 mainwindow.cpp:3112
 msgid "Chemical JSON"
 msgstr "Хемијски ЈСОН"
 
-#: mainwindow.cpp:1481
+#: mainwindow.cpp:1506
 msgid "Open chemical file"
 msgstr "Отворите датотеку хемије"
 
-#: mainwindow.cpp:1499 mainwindow.cpp:1522 mainwindow.cpp:2819
-#: mainwindow.cpp:4144
+#: mainwindow.cpp:1524 mainwindow.cpp:1547 mainwindow.cpp:2994
+#: mainwindow.cpp:4356
 msgid "Cannot open file"
 msgstr "Не могу да отворим датотеку"
 
-#: mainwindow.cpp:1500 mainwindow.cpp:1523 mainwindow.cpp:2820
+#: mainwindow.cpp:1525 mainwindow.cpp:1548 mainwindow.cpp:2995
 #, qt-format
 msgid "Can't open supplied file %1"
 msgstr "Не могу да отворим достављену датотеку „%1“"
 
-#: mainwindow.cpp:1513
+#: mainwindow.cpp:1538
 msgid "Open Molecule"
 msgstr "Отвори молекул"
 
-#: mainwindow.cpp:1536 mainwindow.cpp:2815
+#: mainwindow.cpp:1561 mainwindow.cpp:2990
 msgid "Select file reader"
 msgstr "Изабери читача датотеке"
 
-#: mainwindow.cpp:1571
+#: mainwindow.cpp:1596
 msgid "Reading File"
 msgstr "Отвори датотеку"
 
-#: mainwindow.cpp:1573 mainwindow.cpp:1597
+#: mainwindow.cpp:1598 mainwindow.cpp:1622
 #, qt-format
 msgid ""
 "Opening file '%1'\n"
@@ -216,16 +216,16 @@ msgstr ""
 "Отварам датотеку „%1“\n"
 "са „%2“"
 
-#: mainwindow.cpp:1685
+#: mainwindow.cpp:1710
 #, qt-format
 msgid "Molecule loaded (%1 atoms, %2 bonds)"
 msgstr "Молекул је учитан (%1 атома, %2 везе)"
 
-#: mainwindow.cpp:1695
+#: mainwindow.cpp:1720
 msgid "File error"
 msgstr "Грешка датотеке"
 
-#: mainwindow.cpp:1696
+#: mainwindow.cpp:1721
 #, qt-format
 msgid ""
 "Error while reading file '%1':\n"
@@ -234,17 +234,17 @@ msgstr ""
 "Грешка приликом читања датотеке „%1“:\n"
 "%2"
 
-#: mainwindow.cpp:1729
+#: mainwindow.cpp:1754
 #, qt-format
 msgctxt "%1 = filename"
 msgid "Saved file %1"
 msgstr ""
 
-#: mainwindow.cpp:1746
+#: mainwindow.cpp:1771
 msgid "Error saving file"
 msgstr ""
 
-#: mainwindow.cpp:1747
+#: mainwindow.cpp:1772
 #, qt-format
 msgctxt "%1 = file name, %2 = error message"
 msgid ""
@@ -252,19 +252,19 @@ msgid ""
 "%2"
 msgstr ""
 
-#: mainwindow.cpp:1752
+#: mainwindow.cpp:1777
 msgid "The save was canceled."
 msgstr ""
 
-#: mainwindow.cpp:1813 mainwindow.cpp:1816
+#: mainwindow.cpp:1838 mainwindow.cpp:1841
 msgid "untitled"
 msgstr ""
 
-#: mainwindow.cpp:2053
+#: mainwindow.cpp:2078
 msgid "Found Previous Avogadro Files"
 msgstr ""
 
-#: mainwindow.cpp:2055
+#: mainwindow.cpp:2080
 #, qt-format
 msgid ""
 "Files from a previous version of Avogadro were found in the plugins "
@@ -273,67 +273,67 @@ msgid ""
 "These files are no longer needed and can be safely removed."
 msgstr ""
 
-#: mainwindow.cpp:2062
+#: mainwindow.cpp:2087
 msgid "Remove Old Files"
 msgstr ""
 
-#: mainwindow.cpp:2063
+#: mainwindow.cpp:2088
 msgid "Keep Files"
 msgstr ""
 
-#: mainwindow.cpp:2203
+#: mainwindow.cpp:2228
 msgid "Let’s finish your setup"
 msgstr ""
 
-#: mainwindow.cpp:2204
+#: mainwindow.cpp:2229
 msgid ""
 "Avogadro can generate input files for Gaussian, ORCA, and other "
 "computational chemistry packages."
 msgstr ""
 
-#: mainwindow.cpp:2209
+#: mainwindow.cpp:2234
 msgid "This requires setup that will download and configure Python."
 msgstr ""
 
-#: mainwindow.cpp:2211
+#: mainwindow.cpp:2236
 msgid "This requires setup to configure a Python environment."
 msgstr ""
 
-#: mainwindow.cpp:2215
+#: mainwindow.cpp:2240
 msgid "This may require an Internet connection."
 msgstr ""
 
-#: mainwindow.cpp:2217
+#: mainwindow.cpp:2242
 msgid "Install updated plugins?"
 msgstr ""
 
-#: mainwindow.cpp:2218
+#: mainwindow.cpp:2243
 msgid "The following plugins are available:"
 msgstr ""
 
-#: mainwindow.cpp:2219
+#: mainwindow.cpp:2244
 msgid "Would you like to update them?"
 msgstr ""
 
-#: mainwindow.cpp:2257
+#: mainwindow.cpp:2282
 msgid "Recover Autosaved Files"
 msgstr ""
 
-#: mainwindow.cpp:2258
+#: mainwindow.cpp:2283
 msgid ""
 "Autosave files were found from a previous session.\n"
 "Would you like to recover them?"
 msgstr ""
 
-#: mainwindow.cpp:2322 mainwindow.cpp:2327
+#: mainwindow.cpp:2347 mainwindow.cpp:2352
 msgid "Unknown error"
 msgstr "Непозната грешка"
 
-#: mainwindow.cpp:2325
+#: mainwindow.cpp:2350
 msgid "Error: Failed to initialize OpenGL context"
 msgstr "Грешка: Нисам успео да покренем ОпенГЛ контекст"
 
-#: mainwindow.cpp:2326
+#: mainwindow.cpp:2351
 #, qt-format
 msgid ""
 "OpenGL 4.0 or greater required, exiting.\n"
@@ -341,61 +341,71 @@ msgid ""
 "%1"
 msgstr ""
 
-#: mainwindow.cpp:2380
+#: mainwindow.cpp:2405
 msgid "Missing 'layer' parameter."
 msgstr ""
 
-#: mainwindow.cpp:2383
+#: mainwindow.cpp:2408
 msgid "'layer' must be a whole number."
 msgstr ""
 
-#: mainwindow.cpp:2386
+#: mainwindow.cpp:2411
 #, qt-format
 msgid "'layer' %1 is out of range."
 msgstr ""
 
-#: mainwindow.cpp:2509
+#: mainwindow.cpp:2698
 #, qt-format
 msgctxt "settings for a particular display type like wireframe"
 msgid "%1 Settings"
 msgstr ""
 
-#: mainwindow.cpp:2753
-msgid "Common image formats"
-msgstr "Општи формати слике"
+#: mainwindow.cpp:2829 rpclistener.cpp:687
+msgid "There is no active 3D view to render."
+msgstr ""
 
-#: mainwindow.cpp:2755
-msgid "All files"
-msgstr "Све датотеке"
-
-#: mainwindow.cpp:2755
-msgid "BMP"
-msgstr "БМП"
-
-#: mainwindow.cpp:2756
+#: mainwindow.cpp:2859
 msgid "PNG"
 msgstr "ПНГ"
 
-#: mainwindow.cpp:2756
+#: mainwindow.cpp:2865
+msgid "Common image formats"
+msgstr "Општи формати слике"
+
+#: mainwindow.cpp:2867
+msgid "All files"
+msgstr "Све датотеке"
+
+#: mainwindow.cpp:2867
+msgid "BMP"
+msgstr "БМП"
+
+#: mainwindow.cpp:2868
 msgid "JPEG"
 msgstr "ЈПЕГ"
 
-#: mainwindow.cpp:2765
+#: mainwindow.cpp:2894
 msgid "Export Bitmap Graphics"
 msgstr "Izvezi Bitmap Grafiku"
 
 #. i18n: file: mainwindow.ui:14
 #. i18n: ectx: property (windowTitle), widget (QMainWindow, MainWindow)
-#: mainwindow.cpp:2783 mainwindow.cpp:2905 mainwindow.cpp:3856:34
+#: mainwindow.cpp:2935 mainwindow.cpp:2960 mainwindow.cpp:3082
+#: mainwindow.cpp:3194 mainwindow.cpp:4068:34
 msgid "Avogadro"
 msgstr "Avogadro"
 
-#: mainwindow.cpp:2784
+#: mainwindow.cpp:2936
+#, qt-format
+msgid "Cannot render the image: %1"
+msgstr ""
+
+#: mainwindow.cpp:2961
 #, qt-format
 msgid "Cannot save file %1."
 msgstr "Ne mogu da sačuvam datoteku „%1“."
 
-#: mainwindow.cpp:2906
+#: mainwindow.cpp:3083
 msgid ""
 "This file was imported from a non-standard format which may not be able to "
 "write all of the information in the molecule.\n"
@@ -407,23 +417,33 @@ msgstr ""
 "\n"
 "Да ли желите да извезете текући формат или да сачувате у стандардном формату?"
 
-#: mainwindow.cpp:2913
+#: mainwindow.cpp:3090
 msgid "Export"
 msgstr "Извези"
 
-#: mainwindow.cpp:2938
+#: mainwindow.cpp:3118
 msgid "Save chemical file"
 msgstr "Сачувајте датотеку хемије"
 
-#: mainwindow.cpp:2983
+#: mainwindow.cpp:3168
 msgid "Export Molecule"
 msgstr "Извези молекул"
 
-#: mainwindow.cpp:3104
+#: mainwindow.cpp:3195
+msgid "Atoms on hidden layers will not be saved in this format."
+msgstr ""
+
+#: mainwindow.cpp:3197
+msgid ""
+"Only Chemical JSON (.cjson) keeps hidden layers. Show the layers first to "
+"include their atoms, or save as Chemical JSON."
+msgstr ""
+
+#: mainwindow.cpp:3327
 msgid "Saving File in Progress…"
 msgstr ""
 
-#: mainwindow.cpp:3106
+#: mainwindow.cpp:3329
 #, qt-format
 msgctxt "%1 = file name, %2 = format"
 msgid ""
@@ -431,43 +451,43 @@ msgid ""
 "with “%2”"
 msgstr ""
 
-#: mainwindow.cpp:3243
+#: mainwindow.cpp:3462
 #, qt-format
 msgid "&Undo %1"
 msgstr "&Опозови %1"
 
 #. i18n: file: mainwindow.ui:194
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3246 mainwindow.cpp:3523:118
+#: mainwindow.cpp:3465 mainwindow.cpp:3737:118
 msgid "&Undo"
 msgstr "&Опозови"
 
-#: mainwindow.cpp:3251
+#: mainwindow.cpp:3470
 #, qt-format
 msgid "&Redo %1"
 msgstr "&Понови „%1“"
 
 #. i18n: file: mainwindow.ui:206
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3254 mainwindow.cpp:3531:124
+#: mainwindow.cpp:3473 mainwindow.cpp:3745:124
 msgid "&Redo"
 msgstr "&Понови"
 
-#: mainwindow.cpp:3379
+#: mainwindow.cpp:3593
 msgid "&Testing"
 msgstr "&Тестирање"
 
-#: mainwindow.cpp:3381
+#: mainwindow.cpp:3595
 msgid "&Record Test…"
 msgstr ""
 
-#: mainwindow.cpp:3384
+#: mainwindow.cpp:3598
 msgid "&Play Test…"
 msgstr ""
 
 #. i18n: file: mainwindow.ui:32
 #. i18n: ectx: property (title), widget (QMenu, menuFile)
-#: mainwindow.cpp:3393 menubuilder.cpp:114:37
+#: mainwindow.cpp:3607 menubuilder.cpp:114:37
 msgid "&File"
 msgstr "&Datoteka"
 
@@ -475,13 +495,13 @@ msgstr "&Datoteka"
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #. i18n: file: mainwindow.ui:129
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3395:76 rc.cpp:82
+#: mainwindow.cpp:3609:76 rc.cpp:82
 msgid "&New"
 msgstr "&Ново"
 
 #. i18n: file: mainwindow.ui:82
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3410:52
+#: mainwindow.cpp:3624:52
 #, fuzzy
 msgid "&Open…"
 msgstr "&Отвори…"
@@ -490,7 +510,7 @@ msgstr "&Отвори…"
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #. i18n: file: mainwindow.ui:142
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3424:85 rc.cpp:91
+#: mainwindow.cpp:3638:85 rc.cpp:91
 msgid "&Close"
 msgstr "&Затвори"
 
@@ -498,40 +518,40 @@ msgstr "&Затвори"
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #. i18n: file: mainwindow.ui:155
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3437:94 rc.cpp:100
+#: mainwindow.cpp:3651:94 rc.cpp:100
 msgid "&Save"
 msgstr "&Сачувај"
 
 #. i18n: file: mainwindow.ui:160
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3449:103
+#: mainwindow.cpp:3663:103
 #, fuzzy
 msgid "Save &As…"
 msgstr "Сачувај &као…"
 
 #. i18n: file: mainwindow.ui:328
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3462:196
+#: mainwindow.cpp:3676:196
 msgid "&Export"
 msgstr "&Izvezi"
 
-#: mainwindow.cpp:3463
+#: mainwindow.cpp:3677
 #, fuzzy
 msgid "&Molecule…"
 msgstr "Молекули…"
 
-#: mainwindow.cpp:3470
+#: mainwindow.cpp:3684
 #, fuzzy
 #| msgid "Export Molecule"
 msgid "Export Molecule…"
 msgstr "Извези молекул…"
 
-#: mainwindow.cpp:3477
+#: mainwindow.cpp:3691
 #, fuzzy
 msgid "&Graphics…"
 msgstr "&Графици…"
 
-#: mainwindow.cpp:3484
+#: mainwindow.cpp:3698
 msgid "Export Graphics…"
 msgstr ""
 
@@ -539,233 +559,233 @@ msgstr ""
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
 #. i18n: file: mainwindow.ui:106
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3492:61 rc.cpp:67
+#: mainwindow.cpp:3706:61 rc.cpp:67
 msgid "&Quit"
 msgstr "&Изађи"
 
 #. i18n: file: mainwindow.ui:318
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3502:190
+#: mainwindow.cpp:3716:190
 msgid "Open Recent"
 msgstr "Отвори скорашње"
 
-#: mainwindow.cpp:3516
+#: mainwindow.cpp:3730
 msgid "No recent files"
 msgstr "Нема скорашњих датотека"
 
 #. i18n: file: mainwindow.ui:59
 #. i18n: ectx: property (title), widget (QMenu, menuEdit)
-#: mainwindow.cpp:3522 menubuilder.cpp:114:46
+#: mainwindow.cpp:3736 menubuilder.cpp:114:46
 msgid "&Edit"
 msgstr "&Uredi"
 
-#: mainwindow.cpp:3539
+#: mainwindow.cpp:3753
 msgid "&Copy Graphics"
 msgstr ""
 
-#: mainwindow.cpp:3543
+#: mainwindow.cpp:3757
 msgid "Ctrl+Alt+C"
 msgstr ""
 
 #. i18n: file: mainwindow.ui:54
 #. i18n: ectx: property (title), widget (QMenu, menuView)
-#: mainwindow.cpp:3556 menubuilder.cpp:114:43
+#: mainwindow.cpp:3770 menubuilder.cpp:114:43
 msgid "&View"
 msgstr "&Pregled"
 
-#: mainwindow.cpp:3557
+#: mainwindow.cpp:3771
 #, fuzzy
 msgid "Set Background Color…"
 msgstr "Постави боју позадине…"
 
-#: mainwindow.cpp:3561
+#: mainwindow.cpp:3775
 msgid "Rendering…"
 msgstr ""
 
-#: mainwindow.cpp:3569
+#: mainwindow.cpp:3783
 msgid "Projection"
 msgstr "Пројекција"
 
-#: mainwindow.cpp:3570
+#: mainwindow.cpp:3784
 msgid "Perspective"
 msgstr "Перспектива"
 
-#: mainwindow.cpp:3577
+#: mainwindow.cpp:3791
 msgid "Orthographic"
 msgstr "Правописни"
 
-#: mainwindow.cpp:3596
+#: mainwindow.cpp:3810
 msgid "&Extensions"
 msgstr "&Proširenja"
 
-#: mainwindow.cpp:3598
+#: mainwindow.cpp:3812
 msgid "User Interface Language…"
 msgstr ""
 
-#: mainwindow.cpp:3602
+#: mainwindow.cpp:3816
 msgid "&Periodic Table…"
 msgstr ""
 
-#: mainwindow.cpp:3608 menubuilder.cpp:118
+#: mainwindow.cpp:3822 menubuilder.cpp:118
 msgid "&Help"
 msgstr "По&моћ"
 
 #. i18n: file: mainwindow.ui:182
 #. i18n: ectx: property (text), widget (QMenu, menuSelect)
-#: mainwindow.cpp:3609:115
+#: mainwindow.cpp:3823:115
 msgid "&About"
 msgstr "&О програму"
 
-#: mainwindow.cpp:3614
+#: mainwindow.cpp:3828
 #, fuzzy
 #| msgid "Discussion Forum"
 msgid "&Discussion Forum"
 msgstr "Форум расправе"
 
-#: mainwindow.cpp:3618
+#: mainwindow.cpp:3832
 #, fuzzy
 #| msgid "Avogadro Website"
 msgid "&Avogadro Website"
 msgstr "Авогадров веб сајт"
 
-#: mainwindow.cpp:3622
+#: mainwindow.cpp:3836
 #, fuzzy
 #| msgid "Report a Bug"
 msgid "&Report a Bug"
 msgstr "Пријави грешку"
 
-#: mainwindow.cpp:3629
+#: mainwindow.cpp:3843
 msgid "&Crash Reporting…"
 msgstr ""
 
-#: mainwindow.cpp:3635
+#: mainwindow.cpp:3849
 msgid "&Suggest a Feature"
 msgstr ""
 
-#: mainwindow.cpp:3708
+#: mainwindow.cpp:3922
 msgid "System Language"
 msgstr ""
 
-#: mainwindow.cpp:3716
+#: mainwindow.cpp:3930
 msgid "Language"
 msgstr ""
 
-#: mainwindow.cpp:3716
+#: mainwindow.cpp:3930
 msgid "User Interface Language:"
 msgstr ""
 
-#: mainwindow.cpp:3841
+#: mainwindow.cpp:4053
 #, qt-format
 msgid "All supported formats (%1);;All files (*);;"
 msgstr "Сви подржани формати (%1);;Све датотеке (*);;"
 
-#: mainwindow.cpp:3857
+#: mainwindow.cpp:4069
 #, fuzzy
 msgid "Do you want to save the changes to the document?"
 msgstr "Да ли желите да сачувате измене које сте направили у документу?"
 
-#: mainwindow.cpp:3865
+#: mainwindow.cpp:4077
 msgid "Your changes will be lost if you don't save them."
 msgstr "Ваше измене ће бити изгубљене ако их не сачувате."
 
-#: mainwindow.cpp:3870
+#: mainwindow.cpp:4082
 msgctxt "Save"
 msgid "Ctrl+S"
 msgstr "Ктрл+S"
 
-#: mainwindow.cpp:3872
+#: mainwindow.cpp:4084
 msgctxt "Discard"
 msgid "Ctrl+D"
 msgstr "Ктрл+D"
 
-#: mainwindow.cpp:3959
+#: mainwindow.cpp:4171
 msgid "Network Download Failed"
 msgstr ""
 
-#: mainwindow.cpp:3960
+#: mainwindow.cpp:4172
 msgid "Network timeout or other error."
 msgstr "Истекло је време мреже или нека друга грешка."
 
-#: mainwindow.cpp:4047
+#: mainwindow.cpp:4259
 #, qt-format
 msgid "Your version: %1"
 msgstr ""
 
-#: mainwindow.cpp:4048
+#: mainwindow.cpp:4260
 #, qt-format
 msgid "New version: %1"
 msgstr ""
 
-#: mainwindow.cpp:4050
+#: mainwindow.cpp:4262
 msgid "An update is available, do you want to download it now?\n"
 msgstr ""
 
-#: mainwindow.cpp:4052
+#: mainwindow.cpp:4264
 msgid "Version Update"
 msgstr ""
 
-#: mainwindow.cpp:4110
+#: mainwindow.cpp:4322
 #, fuzzy, qt-format
 msgid "Error while loading the “%1” file format."
 msgstr "Грешка приликом учитавања формата датотеке са иб-ом „%1“."
 
-#: mainwindow.cpp:4135
+#: mainwindow.cpp:4347
 msgid "Select file format"
 msgstr ""
 
-#: mainwindow.cpp:4145 mainwindow.cpp:4162
+#: mainwindow.cpp:4357 mainwindow.cpp:4374
 #, fuzzy, qt-format
 msgid "Avogadro cannot open “%1”."
 msgstr "Авогадру не може да отвори „%1“."
 
-#: mainwindow.cpp:4161
+#: mainwindow.cpp:4373
 msgid "Cannot open files"
 msgstr "Не могу да отворим датотеке"
 
-#: mainwindow.cpp:4346
+#: mainwindow.cpp:4558
 msgid "The plugin was unloaded."
 msgstr ""
 
-#: mainwindow.cpp:4394 mainwindow.cpp:4413 mainwindow.cpp:4436
-#: mainwindow.cpp:4455 mainwindow.cpp:4483 rpclistener.cpp:650
+#: mainwindow.cpp:4606 mainwindow.cpp:4625 mainwindow.cpp:4648
+#: mainwindow.cpp:4667 mainwindow.cpp:4695 rpclistener.cpp:655
 msgid "No molecule is open."
 msgstr ""
 
-#: mainwindow.cpp:4423
+#: mainwindow.cpp:4635
 msgid "Cannot remove the last remaining layer."
 msgstr ""
 
-#: mainwindow.cpp:4467
+#: mainwindow.cpp:4679
 msgid "'visible' must be true or false."
 msgstr ""
 
-#: mainwindow.cpp:4495
+#: mainwindow.cpp:4707
 msgid "'locked' must be true or false."
 msgstr ""
 
-#: mainwindow.cpp:4545
+#: mainwindow.cpp:4757
 msgid ""
 "The molecule has unsaved changes; pass discard: true to close it anyway."
 msgstr ""
 
-#: mainwindow.cpp:4562
+#: mainwindow.cpp:4774
 msgid "There is nothing to undo."
 msgstr ""
 
-#: mainwindow.cpp:4563
+#: mainwindow.cpp:4775
 msgid "There is nothing to redo."
 msgstr ""
 
-#: mainwindow.cpp:4578
+#: mainwindow.cpp:4790
 msgid "There is no active view."
 msgstr ""
 
-#: mainwindow.cpp:4592
+#: mainwindow.cpp:4804
 #, qt-format
 msgid "Unknown tool '%1'."
 msgstr ""
 
-#: mainwindow.cpp:4618
+#: mainwindow.cpp:4830
 msgid "No molecule"
 msgstr ""
 
@@ -789,87 +809,103 @@ msgstr "&Подешавања"
 msgid "&Window"
 msgstr "&Прозор"
 
-#: rpclistener.cpp:291
+#: rpclistener.cpp:296
 msgid "Avogadro is shutting down."
 msgstr ""
 
-#: rpclistener.cpp:679
-msgid "renderImage requires both width and height, or neither."
-msgstr ""
-
-#: rpclistener.cpp:704
-msgid "Could not render the current view."
+#: rpclistener.cpp:703
+#, qt-format
+msgid "%1 must be a whole number from %2 to %3."
 msgstr ""
 
 #: rpclistener.cpp:732
+#, qt-format
+msgid ""
+"The %1 derived from the view's aspect ratio, %2, is outside the range 1 to "
+"%3."
+msgstr ""
+
+#: rpclistener.cpp:734
+msgid "height"
+msgstr ""
+
+#: rpclistener.cpp:734
+msgid "width"
+msgstr ""
+
+#: rpclistener.cpp:766
+msgid "Could not render the current view."
+msgstr ""
+
+#: rpclistener.cpp:795
 msgid "Could not encode the render as PNG."
 msgstr ""
 
-#: rpclistener.cpp:773
+#: rpclistener.cpp:836
 #, qt-format
 msgid "%1 needs a \"target\" string."
 msgstr ""
 
-#: rpclistener.cpp:783
+#: rpclistener.cpp:846
 msgid "highlightTarget's callout must be a string."
 msgstr ""
 
-#: rpclistener.cpp:831 rpclistener.cpp:842
+#: rpclistener.cpp:894 rpclistener.cpp:905
 msgid "No active view."
 msgstr ""
 
-#: rpclistener.cpp:852
+#: rpclistener.cpp:915
 msgid "setCamera's modelView must be exactly 16 numbers, in row-major order."
 msgstr ""
 
-#: rpclistener.cpp:916 rpclistener.cpp:992
+#: rpclistener.cpp:979 rpclistener.cpp:1055
 msgid "The command failed."
 msgstr ""
 
-#: rpclistener.cpp:922
+#: rpclistener.cpp:985
 msgid "That plugin is already running a command."
 msgstr ""
 
-#: rpclistener.cpp:954
+#: rpclistener.cpp:1017
 msgid "The command timed out."
 msgstr ""
 
-#: targetregistry.cpp:517
+#: targetregistry.cpp:518
 msgid "3D view"
 msgstr ""
 
-#: targetregistry.cpp:523
+#: targetregistry.cpp:524
 msgid "The 3D view is not showing."
 msgstr ""
 
-#: targetregistry.cpp:534
+#: targetregistry.cpp:535
 msgid "\"tool\" reports the active tool; it has nothing to outline."
 msgstr ""
 
-#: targetregistry.cpp:573
+#: targetregistry.cpp:574
 msgid "The tool bar button is not showing."
 msgstr ""
 
-#: targetregistry.cpp:621
+#: targetregistry.cpp:622
 msgid "The Draw tool's settings are not showing. Choose the Draw tool first."
 msgstr ""
 
-#: targetregistry.cpp:821
+#: targetregistry.cpp:822
 #, qt-format
 msgid "Unknown UI target \"%1\"."
 msgstr ""
 
-#: targetregistry.cpp:837
+#: targetregistry.cpp:838
 #, qt-format
 msgid "UI target \"%1\" is not available."
 msgstr ""
 
-#: targetregistry.cpp:840
+#: targetregistry.cpp:841
 #, qt-format
 msgid "UI target \"%1\" is not visible."
 msgstr ""
 
-#: targetregistry.cpp:908
+#: targetregistry.cpp:909
 msgid "There is no window to draw on."
 msgstr ""
 
@@ -1122,103 +1158,103 @@ msgstr ""
 msgid "Ambient Occlusion:"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:43
+#. i18n: file: renderingdialog.ui:46
 #. i18n: ectx: property (text), widget (QCheckBox, aoEnableCheckBox)
-#. i18n: file: renderingdialog.ui:108
+#. i18n: file: renderingdialog.ui:114
 #. i18n: ectx: property (text), widget (QCheckBox, edEnableCheckBox)
-#. i18n: file: renderingdialog.ui:193
+#. i18n: file: renderingdialog.ui:208
 #. i18n: ectx: property (text), widget (QCheckBox, fogEnableCheckBox)
-#. i18n: file: renderingdialog.ui:295
+#. i18n: file: renderingdialog.ui:319
 #. i18n: ectx: property (text), widget (QCheckBox, dofEnableCheckBox)
 msgid "Enable"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:85
+#. i18n: file: renderingdialog.ui:88
 #. i18n: ectx: property (toolTip), widget (QLabel, shadow_label)
 msgid "Strength of the ambient shadows"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:88
+#. i18n: file: renderingdialog.ui:91
 #. i18n: ectx: property (text), widget (QLabel, shadow_label)
 msgid "Shadow Strength:"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:130
+#. i18n: file: renderingdialog.ui:136
 #. i18n: ectx: property (toolTip), widget (QLabel, edgeStrength_label)
 msgid "Thickness of the outline, in pixels"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:133
+#. i18n: file: renderingdialog.ui:139
 #. i18n: ectx: property (text), widget (QLabel, edgeStrength_label)
 msgid "Outline Width:"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:160
+#. i18n: file: renderingdialog.ui:169
 #. i18n: ectx: property (toolTip), widget (QLabel, edgeOutline_label)
 msgid "Add an outline to edge atoms"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:163
+#. i18n: file: renderingdialog.ui:172
 #. i18n: ectx: property (text), widget (QLabel, edgeOutline_label)
 msgid "Edge Outline:"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:181
+#. i18n: file: renderingdialog.ui:193
 #. i18n: ectx: property (toolTip), widget (QLabel, enableFog_label)
 msgid "Fog effect for depth cue"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:184
+#. i18n: file: renderingdialog.ui:196
 #. i18n: ectx: property (text), widget (QLabel, enableFog_label)
 msgid "Fog:"
 msgstr "Магла:"
 
-#. i18n: file: renderingdialog.ui:215
+#. i18n: file: renderingdialog.ui:230
 #. i18n: ectx: property (text), widget (QLabel, fogStrength_label)
 msgid "Fog Strength:"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:245
+#. i18n: file: renderingdialog.ui:263
 #. i18n: ectx: property (text), widget (QLabel, fogPosition_label)
 msgid "Fog Position:"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:283
+#. i18n: file: renderingdialog.ui:304
 #. i18n: ectx: property (toolTip), widget (QLabel, depthBlurEnable_label)
 msgid "Add a depth blur"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:286
+#. i18n: file: renderingdialog.ui:307
 #. i18n: ectx: property (text), widget (QLabel, depthBlurEnable_label)
 msgid "Depth Blur:"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:317
+#. i18n: file: renderingdialog.ui:341
 #. i18n: ectx: property (toolTip), widget (QLabel, blurStrength_label)
 msgid "Strength of the depth blur"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:320
+#. i18n: file: renderingdialog.ui:344
 #. i18n: ectx: property (text), widget (QLabel, blurStrength_label)
 msgid "Blur Strength :"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:347
+#. i18n: file: renderingdialog.ui:374
 #. i18n: ectx: property (toolTip), widget (QLabel, blurPosition_label)
 msgid "Position of the depth blur"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:350
+#. i18n: file: renderingdialog.ui:377
 #. i18n: ectx: property (text), widget (QLabel, blurPosition_label)
 msgid "Blur Position:"
 msgstr ""
 
-#. i18n: file: renderingdialog.ui:384
+#. i18n: file: renderingdialog.ui:414
 #. i18n: ectx: property (text), widget (QPushButton, saveButton)
 msgid "Save"
 msgstr "Сачувајте"
 
-#. i18n: file: renderingdialog.ui:404
+#. i18n: file: renderingdialog.ui:434
 #. i18n: ectx: property (text), widget (QPushButton, closeButton)
 #, fuzzy
 #| msgid "&Close"
